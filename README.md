@@ -280,6 +280,10 @@ Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
+## Demo data
+
+Demo data: the dashboard on the hosted demo page shows hardcoded samples that only show how the tool works. The domains and detections are made up, and the well known brands they imitate appear only as examples. A running instance shows its own detections.
+
 ## License
 
 MIT License, see [LICENSE](LICENSE).
