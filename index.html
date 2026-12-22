@@ -1,180 +1,431 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhishWatch — Real-time Phishing Detection Platform (Demo)</title>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <style>
-:root{--bg-0:#0a0e17;--bg-1:#0f1520;--bg-2:#151d2e;--bg-3:#1a243a;--bg-4:#1f2d47;--border:#1e2a42;--border-light:#263350;--text-0:#f0f4fc;--text-1:#c4cedf;--text-2:#7a8baa;--text-3:#4a5a78;--accent:#3b82f6;--accent-dim:#2563eb;--accent-glow:rgba(59,130,246,.15);--red:#ef4444;--red-dim:rgba(239,68,68,.12);--orange:#f97316;--orange-dim:rgba(249,115,22,.12);--amber:#eab308;--amber-dim:rgba(234,179,8,.12);--green:#22c55e;--green-dim:rgba(34,197,94,.12);--teal:#06b6d4;--teal-dim:rgba(6,182,212,.12);--font-mono:'JetBrains Mono','Fira Code',monospace;--font-sans:'Space Grotesk',system-ui,sans-serif;--r:8px;--rl:12px;--t:180ms ease}*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}html{font-size:14px}body{font-family:var(--font-sans);background:var(--bg-0);color:var(--text-1);line-height:1.55;overflow-x:hidden;min-height:100vh}
-.app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-.sidebar{background:var(--bg-1);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.25rem 0}
-.sidebar__logo{display:flex;align-items:center;gap:.75rem;padding:0 1.25rem 1.5rem;border-bottom:1px solid var(--border);margin-bottom:1rem}
-.logo-icon{width:40px;height:40px;background:linear-gradient(135deg,var(--accent),#6366f1);border-radius:var(--r);display:grid;place-items:center;color:#fff;flex-shrink:0}
-.sidebar__logo h1{font-size:1.15rem;font-weight:700;color:var(--text-0);letter-spacing:-.02em}
-.version{font-size:.7rem;color:var(--text-3);font-family:var(--font-mono)}
-.sidebar__nav{flex:1;padding:0 .75rem}
-.nav-item{display:flex;align-items:center;gap:.7rem;padding:.6rem .75rem;border-radius:var(--r);color:var(--text-2);text-decoration:none;font-size:.9rem;font-weight:500;transition:var(--t);margin-bottom:2px;cursor:pointer}
-.nav-item:hover{background:var(--bg-3);color:var(--text-0)}
-.nav-item.active{background:var(--accent-glow);color:var(--accent)}
-.nav-item.active svg{stroke:var(--accent)}
-.sidebar__status{padding:1rem 1.25rem;border-top:1px solid var(--border);margin-top:auto}
-.status-badge{display:flex;align-items:center;gap:.5rem;font-size:.8rem;margin-bottom:.75rem;color:var(--text-2)}
-.status-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
-.btn-demo{width:100%;padding:.55rem;border:1px solid var(--accent-dim);background:var(--accent-glow);color:var(--accent);font-family:var(--font-sans);font-weight:600;font-size:.85rem;border-radius:var(--r);cursor:default}
-.sidebar__footer{padding:.75rem 1.25rem 0;font-size:.7rem;color:var(--text-3)}
-.sidebar__footer a{color:var(--accent);text-decoration:none}
-.main{display:flex;flex-direction:column;overflow:hidden}
-.topbar{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1.5rem;border-bottom:1px solid var(--border);background:var(--bg-1);flex-shrink:0}
-.topbar h2{font-size:1.1rem;font-weight:600;color:var(--text-0)}
-.demo-badge{background:var(--accent-glow);color:var(--accent);padding:.25rem .75rem;border-radius:20px;font-size:.75rem;font-weight:600;font-family:var(--font-mono)}
-.content{flex:1;overflow-y:auto;padding:1.25rem 1.5rem}
-.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem}
-.stat-card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--rl);padding:1rem 1.15rem;display:flex;align-items:center;gap:.85rem;transition:var(--t)}
-.stat-card:hover{border-color:var(--border-light)}
-.stat-card--critical{border-left:3px solid var(--red)}
-.stat-card--high{border-left:3px solid var(--orange)}
-.stat-card__icon{width:42px;height:42px;border-radius:var(--r);display:grid;place-items:center;flex-shrink:0}
-.bg-blue{background:var(--accent-glow);color:var(--accent)}
-.bg-red{background:var(--red-dim);color:var(--red)}
-.bg-orange{background:var(--orange-dim);color:var(--orange)}
-.bg-teal{background:var(--teal-dim);color:var(--teal)}
-.stat-value{display:block;font-size:1.6rem;font-weight:700;color:var(--text-0);font-family:var(--font-mono);line-height:1.1}
-.stat-label{font-size:.78rem;color:var(--text-2);margin-top:2px}
-.grid-2col{display:grid;grid-template-columns:1.5fr 1fr;gap:1rem}
-.card{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--rl);overflow:hidden}
-.card__header{display:flex;justify-content:space-between;align-items:center;padding:.85rem 1rem;border-bottom:1px solid var(--border)}
-.card__header h3{font-size:.95rem;font-weight:600;color:var(--text-0)}
-.filter-row{display:flex;gap:.5rem;align-items:center}
-.select-sm{padding:.3rem .6rem;background:var(--bg-3);border:1px solid var(--border);border-radius:var(--r);color:var(--text-1);font-family:var(--font-sans);font-size:.8rem}
-.feed{max-height:520px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bg-4) transparent}
-.feed-item{display:grid;grid-template-columns:1fr auto;gap:.35rem;padding:.75rem 1rem;border-bottom:1px solid var(--border);cursor:pointer;transition:var(--t)}
-.feed-item:hover{background:var(--bg-3)}
-.feed-item__domain{font-family:var(--font-mono);font-weight:600;font-size:.88rem;color:var(--text-0);word-break:break-all}
-.feed-item__meta{display:flex;gap:.7rem;font-size:.75rem;color:var(--text-2);margin-top:2px;flex-wrap:wrap}
-.target-tag{background:var(--accent-glow);color:var(--accent);padding:1px 6px;border-radius:4px;font-weight:600;font-size:.7rem}
-.typo-tag{background:var(--orange-dim);color:var(--orange);padding:1px 6px;border-radius:4px;font-weight:600;font-size:.7rem}
-.risk-pill{display:inline-flex;align-items:center;justify-content:center;min-width:38px;padding:.2rem .5rem;border-radius:6px;font-family:var(--font-mono);font-weight:700;font-size:.78rem;align-self:center}
-.risk-pill--critical{background:var(--red-dim);color:var(--red)}
-.risk-pill--high{background:var(--orange-dim);color:var(--orange)}
-.risk-pill--medium{background:var(--amber-dim);color:var(--amber)}
-.risk-pill--low{background:var(--green-dim);color:var(--green)}
-.charts-stack{display:flex;flex-direction:column;gap:1rem}
-.card--chart{padding:1rem}
-.card--chart h3{font-size:.85rem;color:var(--text-2);margin-bottom:.5rem}
-.card--chart canvas{max-height:180px}
-.toast-container{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem}
-.toast{background:var(--bg-2);border:1px solid var(--red);border-radius:var(--r);padding:.85rem 1rem;max-width:380px;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:slideIn .3s ease}
-.toast__title{font-weight:700;font-size:.85rem;color:var(--red)}
-.toast__domain{font-family:var(--font-mono);font-size:.82rem;color:var(--text-0);margin-top:2px}
-.toast__score{font-size:.78rem;color:var(--text-2)}
-@keyframes slideIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
-@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}.grid-2col{grid-template-columns:1fr}.stats-row{grid-template-columns:repeat(2,1fr)}}
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishWatch: look-alike names in the certificate logs</title>
+<meta name="description" content="PhishWatch follows the public certificate logs, keeps the names that carry a brand you watch and gives each one a risk score from 0 to 100.">
+<meta name="author" content="Ali AlEnezi">
+<link rel="canonical" href="https://siteq8.github.io/PhishWatch/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PhishWatch: look-alike names in the certificate logs">
+<meta property="og:description" content="Follows the public certificate logs, keeps the names that carry a brand you watch and scores each one from 0 to 100.">
+<meta property="og:url" content="https://siteq8.github.io/PhishWatch/">
+<link rel="icon" type="image/svg+xml" href="about/mark.svg">
+<style>
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+:root {
+  color-scheme: dark;
+  --ground: #0b1c33;
+  --panel: #10274a;
+  --raised: #17325b;
+  --line: #26446f;
+  --edge: #41638f;
+  --ink: #f1f5fb;
+  --soft: #adbfd8;
+  --accent: #ff9f6b;
+  --on-accent: #22130a;
+  --critical: #ff8a6b;
+  --high: #ffc489;
+  --medium: #92bbee;
+  --sans: 'Alexandria', system-ui, sans-serif;
+  --mono: ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+  --margin: clamp(16px, 4vw, 40px);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-behavior: smooth; }
+html, body { overflow-x: clip; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.6 var(--sans); }
+h1, h2, h3, p, ul, ol, dl, dd, figure, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+h1, h2, h3 { font-weight: 600; text-wrap: balance; overflow-wrap: break-word; }
+p { text-wrap: pretty; }
+a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .28em; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.wrap { width: min(1200px, 100% - 2 * var(--margin)); margin-inline: auto; }
+.skip { position: absolute; left: 12px; top: -80px; padding: 10px 16px; background: var(--accent); color: var(--on-accent); }
+.skip:focus { top: 12px; }
+
+.bar { border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 28px; min-height: 72px; padding-block: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; color: var(--ink); font-weight: 600; font-size: 1.125rem; text-decoration: none; }
+.brand img { display: block; width: 40px; height: 40px; }
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 0 24px; }
+.links a, .links button { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: var(--soft); font-size: .9375rem; text-decoration: none; cursor: pointer; }
+.links a:hover, .links button:hover { color: var(--ink); text-decoration: underline; }
+
+.intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 64px; align-items: end; padding-block: 48px 36px; }
+h1 { font-size: clamp(1.875rem, 1.3rem + 2vw, 2.875rem); line-height: 1.2; letter-spacing: -.015em; }
+.keep { white-space: nowrap; }
+.lead { color: var(--soft); font-size: 1.0625rem; line-height: 1.7; }
+
+.console { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); overflow: clip; }
+.strip { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 40px; padding: 20px 24px; border-bottom: 1px solid var(--line); }
+.figures { display: flex; flex-wrap: wrap; gap: 12px 36px; }
+.figures div { display: flex; flex-direction: column-reverse; }
+.figures dt { color: var(--soft); font-size: .875rem; }
+.figures dd { font-weight: 600; font-size: 1.625rem; line-height: 1.25; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; }
+.filters label { display: grid; gap: 4px; color: var(--soft); font-size: .875rem; }
+.filters input, .filters select { height: 44px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--ground); color: var(--ink); font-size: 1rem; }
+.filters input { width: 210px; }
+
+.split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+.names { height: 0; min-height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+table { width: 100%; border-collapse: collapse; }
+.names th { position: sticky; top: 0; z-index: 1; padding: 12px 24px; background: var(--panel); box-shadow: inset 0 -1px 0 var(--line); color: var(--soft); font-weight: 400; font-size: .875rem; text-align: left; }
+.names td { padding: 0 24px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.names tbody tr:last-child td { border-bottom: 0; }
+.names tbody tr:hover { background: color-mix(in srgb, var(--raised) 55%, transparent); }
+.names tbody tr.on { background: var(--raised); }
+.names .pick { display: block; width: 100%; min-height: 60px; padding: 10px 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.pick b { display: block; font: 600 .9375rem/1.45 var(--mono); overflow-wrap: anywhere; }
+.pick span { color: var(--soft); font-size: .875rem; }
+.names .score { width: 190px; white-space: nowrap; }
+.meter { display: grid; grid-template-columns: 2.6em 1fr; align-items: center; gap: 10px; }
+.meter b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.track { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--edge) 55%, transparent); overflow: hidden; }
+.track i { display: block; height: 100%; border-radius: inherit; background: var(--c); transform: scaleX(var(--w)); transform-origin: left; }
+.critical { --c: var(--critical); }
+.high { --c: var(--high); }
+.medium { --c: var(--medium); }
+.none { padding: 28px 24px; color: var(--soft); }
+
+.why { min-height: 664px; padding: 24px; border-left: 1px solid var(--line); background: var(--raised); }
+.why .big { display: flex; align-items: baseline; gap: 12px; }
+.why .big b { font-weight: 600; font-size: 3.25rem; line-height: 1; color: var(--c); }
+.why h2 { margin: 12px 0 20px; font: 600 1rem/1.5 var(--mono); overflow-wrap: anywhere; }
+.parts { display: grid; gap: 10px; }
+.parts li { display: grid; grid-template-columns: minmax(0, 11.5em) minmax(40px, 1fr) 2.4em; align-items: center; gap: 12px; font-size: .9375rem; }
+.parts .n { text-align: right; font-variant-numeric: tabular-nums; }
+.parts .track i { background: var(--ink); }
+.parts .zero { color: var(--soft); }
+.sum { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--edge); font-size: .9375rem; }
+.more { display: grid; gap: 12px; margin-top: 16px; font-size: .9375rem; }
+.more dt { color: var(--soft); font-size: .875rem; }
+.note { padding-block: 14px 0; color: var(--soft); font-size: .9375rem; }
+
+.part { padding-top: 72px; }
+.part > h2 { font-size: clamp(1.375rem, 1.2rem + .6vw, 1.75rem); line-height: 1.35; }
+.part > .lead { max-width: 68ch; margin-top: 10px; }
+.weights { margin-top: 24px; }
+.weights th { padding: 10px 24px 10px 0; border-bottom: 1px solid var(--edge); color: var(--soft); font-weight: 400; font-size: .875rem; text-align: left; }
+.weights td { padding: 14px 24px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.weights td:first-child { width: 14em; font-weight: 600; }
+.weights td:nth-child(2) { width: 6em; font-variant-numeric: tabular-nums; }
+.runs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; margin-top: 24px; }
+.runs h3 { margin-bottom: 10px; font-size: 1.0625rem; }
+.runs p { margin-top: 10px; color: var(--soft); }
+pre { padding: 16px 18px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); font: 400 .9375rem/1.7 var(--mono); overflow-x: auto; }
+code { font-family: var(--mono); font-size: .94em; }
+.limits { display: grid; gap: 12px; max-width: 76ch; margin-top: 20px; }
+.limits li { padding-top: 12px; border-top: 1px solid var(--line); }
+
+.foot { margin-top: 80px; border-top: 1px solid var(--line); }
+.foot .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 40px; padding-block: 28px 40px; color: var(--soft); font-size: .9375rem; }
+.foot p { max-width: 62ch; }
+
+@media (max-width: 960px) {
+  .intro { grid-template-columns: minmax(0, 1fr); padding-block: 36px 28px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .why { order: -1; border-left: 0; border-bottom: 1px solid var(--line); }
+  .names { height: auto; min-height: 0; }
+  .why { min-height: 0; }
+  .runs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 600px) {
+  .strip, .why { padding: 18px 16px; }
+  .figures { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 10px; width: 100%; }
+  .figures dt { font-size: .8125rem; }
+  .figures dd { font-size: 1.375rem; }
+  .names th { padding: 10px 16px; }
+  .names td { padding: 0 16px; }
+  .names .score { width: 84px; padding-left: 0; }
+  .names .track { display: none; }
+  .meter { grid-template-columns: 1fr; }
+  .meter b { color: var(--c); text-align: right; }
+  .names th:last-child { text-align: right; }
+  .filters, .filters label, .filters input { width: 100%; }
+  .filters label:not(:first-child) { width: calc(50% - 6px); }
+  .filters select { width: 100%; }
+  .parts li { grid-template-columns: minmax(0, 10em) minmax(24px, 1fr) 2.4em; }
+  .weights thead { display: none; }
+  .weights tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; padding-block: 12px; border-bottom: 1px solid var(--line); }
+  .weights td, .weights td:first-child, .weights td:nth-child(2) { width: auto; padding: 0; border: 0; }
+  .weights td:last-child { grid-column: 1 / -1; color: var(--soft); }
+  .part { padding-top: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<meta property="og:image" content="https://siteq8.github.io/PhishWatch/about/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="about/guide.css">
 </head>
 <body>
-    <div class="app">
-        <aside class="sidebar">
-            <div class="sidebar__logo">
-                <div class="logo-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4" stroke-linecap="round"/></svg></div>
-                <div><h1>PhishWatch</h1><span class="version">v2.0.0</span></div>
-            </div>
-            <nav class="sidebar__nav">
-                <a class="nav-item active"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> Dashboard</a>
-                <a class="nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg> Detections</a>
-                <a class="nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg> Threat Intel</a>
-                <a class="nav-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Analyze</a>
-            </nav>
-            <div class="sidebar__status"><div class="status-badge"><span class="status-dot"></span><span>Demo Mode</span></div><div class="btn-demo">LIVE DEMO</div></div>
-            <div class="sidebar__footer"><span>By <a href="https://github.com/SiteQ8" target="_blank">Ali AlEnezi (SiteQ8)</a></span></div>
-        </aside>
-        <main class="main">
-            <header class="topbar"><h2>Dashboard</h2><span class="demo-badge">DEMO — Simulated Data</span></header>
-            <div class="content">
-                <div class="stats-row">
-                    <div class="stat-card"><div class="stat-card__icon bg-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><div><span class="stat-value" id="sTotal">312</span><span class="stat-label">Total Detections</span></div></div>
-                    <div class="stat-card stat-card--critical"><div class="stat-card__icon bg-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div><span class="stat-value" id="sCrit">24</span><span class="stat-label">Critical Alerts</span></div></div>
-                    <div class="stat-card stat-card--high"><div class="stat-card__icon bg-orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><div><span class="stat-value" id="sHigh">67</span><span class="stat-label">High Risk</span></div></div>
-                    <div class="stat-card"><div class="stat-card__icon bg-teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div><div><span class="stat-value">74.1</span><span class="stat-label">Avg Risk Score</span></div></div>
-                </div>
-                <div class="grid-2col">
-                    <div class="card">
-                        <div class="card__header"><h3>Live Detection Feed</h3><div class="filter-row"><select class="select-sm"><option>All Risks</option></select><select class="select-sm"><option>All Sources</option></select></div></div>
-                        <div class="feed" id="demoFeed"></div>
-                    </div>
-                    <div class="charts-stack">
-                        <div class="card card--chart"><h3>Risk Distribution</h3><canvas id="chartRisk"></canvas></div>
-                        <div class="card card--chart"><h3>Detection Timeline</h3><canvas id="chartTimeline"></canvas></div>
-                    </div>
-                </div>
-            </div>
-        </main>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="./"><img src="about/mark.svg" width="40" height="40" alt="">PhishWatch</a>
+    <nav class="links" aria-label="Main">
+      <a href="#score">The score</a>
+      <a href="#run">Run it</a>
+      <a class="sq-l" href="about/"><span data-l="ar" lang="ar">عن الأداة</span><span data-l="en" lang="en">About</span></a>
+      <a href="https://github.com/SiteQ8/PhishWatch">GitHub</a>
+      <button type="button" class="sq-l" data-tour><span data-l="ar" lang="ar">جولة</span><span data-l="en" lang="en">Tour</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="intro">
+      <h1>Finds the <span class="keep">look-alike</span> name when its certificate is issued</h1>
+      <p class="lead">PhishWatch follows the public certificate logs, keeps the names that carry a brand you watch, and gives each one a risk score from 0 to 100. Choose a name below to see where its score comes from.</p>
+    </section>
+
+    <section class="console" aria-label="Sample of the dashboard">
+      <div class="strip">
+        <dl class="figures" id="figures"></dl>
+        <form class="filters" id="filters" autocomplete="off">
+          <label>Search <input type="search" id="q" placeholder="part of a name"></label>
+          <label>Risk
+            <select id="level"><option value="">All</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option></select>
+          </label>
+          <label>Source
+            <select id="source"><option value="">All</option><option>CertStream</option><option>openSquat</option></select>
+          </label>
+        </form>
+      </div>
+      <div class="split">
+        <div class="names" id="names" tabindex="-1">
+          <table>
+            <thead><tr><th scope="col">Name</th><th scope="col" class="score">Score</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+          <p class="none" id="none" hidden>No name in the sample matches.</p>
+          <noscript><p class="none">The sample needs JavaScript. The README on GitHub shows the same output as text.</p></noscript>
+        </div>
+        <div class="why" id="why" aria-live="polite"></div>
+      </div>
+    </section>
+    <p class="note">These 20 names are made up and the brands in them only serve as examples. The scores are the ones the code of the tool gives them.</p>
+
+    <section class="part" id="score">
+      <h2>What goes into the score</h2>
+      <p class="lead">Six parts add up to 100. An industrial name is then multiplied by 1.3 to 1.9, because the damage behind it is greater, and stops at 100. Critical starts at 90, high at 70 and medium at 50, and the dashboard leaves out anything lower.</p>
+      <table class="weights">
+        <thead><tr><th scope="col">Part</th><th scope="col">Points</th><th scope="col">Where they come from</th></tr></thead>
+        <tbody>
+          <tr><td>Brand in the name</td><td>35</td><td>One of 22 brands or 14 industrial vendors, also when look-alike letters spell it. An industrial word without a brand gives 14 points</td></tr>
+          <tr><td>Words in the name</td><td>25</td><td>5 points for each of 28 words such as login, verify and account, and 3 for many hyphens, for many digits and for a very long name</td></tr>
+          <tr><td>Ending of the name</td><td>15</td><td>17 endings that phishing names favour, such as .tk, .top and .xyz</td></tr>
+          <tr><td>Look-alike letters</td><td>15</td><td>13 Cyrillic, Greek and Latin letters that pass for plain ones</td></tr>
+          <tr><td>Random letters</td><td>5</td><td>The entropy of the first part of the name</td></tr>
+          <tr><td>No answer in DNS</td><td>5</td><td>The name does not resolve yet</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="part" id="run">
+      <h2>Run it</h2>
+      <div class="runs">
+        <div>
+          <h3>The dashboard</h3>
+<pre>git clone https://github.com/SiteQ8/PhishWatch.git
+cd PhishWatch
+pip install -e .
+phishwatch serve</pre>
+          <p>Open localhost:5000 and choose Start monitoring. Python 3.9 or later.</p>
+        </div>
+        <div>
+          <h3>One name on the command line</h3>
+<pre>phishwatch analyze paypal-login-secure.tk
+phishwatch analyze paypal-login-secure.tk --json</pre>
+          <p>With <code>docker compose up -d</code> the dashboard comes with openSquat, which adds newly registered names to the certificate feed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="part" id="limits">
+      <h2>What it does not do</h2>
+      <ul class="limits">
+        <li>A swapped letter such as g00gle is not caught, because a name is only compared with a brand it carries in full.</li>
+        <li>Detections stay in memory, 5,000 at most, and are gone after a restart. Export them to CSV or JSON first.</li>
+        <li>Only the .com of a brand counts as its own. The other names a brand owns are scored like any other name.</li>
+        <li>The dashboard has no sign in, so keep it on a network you trust or behind a proxy that asks for one.</li>
+      </ul>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>PhishWatch is by Ali AlEnezi, under the MIT licence.</p>
+    <p><a href="https://github.com/SiteQ8/PhishWatch">Code on GitHub</a></p>
+  </div>
+</footer>
+
+<script type="application/json" id="sample">{"weights":{"similarity": 35, "patterns": 25, "tld": 15, "homograph": 15, "entropy": 5, "dns": 5},"names":[
+{"domain":"siemens-modbus-firmware-update-portal.tk","source":"CertStream","score":100,"level":"critical","target":"siemens","parts":{"similarity":35.0,"patterns":18.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.5,"found":["update","firmware","portal","Excessive hyphens",".tk"],"industrial":{"category":"Industrial Protocol","sector":"Energy / Manufacturing","words":["siemens","modbus","firmware-update"],"techniques":["T0817","T0869"]}},
+{"domain":"schneider-electric-firmware-update-login.top","source":"CertStream","score":97,"level":"critical","target":"schneider","parts":{"similarity":35.0,"patterns":18.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","update","firmware","Excessive hyphens",".top"],"industrial":{"category":"ICS Vendor","sector":"Energy / Building Automation","words":["schneider","schneider-electric","firmware-update"],"techniques":["T0817"]}},
+{"domain":"honeywell-triconex-license-activation-login.xyz","source":"openSquat","score":97,"level":"critical","target":"honeywell","parts":{"similarity":35.0,"patterns":18.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","license","activation","Excessive hyphens",".xyz"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Building","words":["honeywell","triconex"],"techniques":["T0817"]}},
+{"domain":"abb-substation-remote-access-portal.click","source":"CertStream","score":91,"level":"critical","target":"abb","parts":{"similarity":35.0,"patterns":13.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["portal","remote-access","Excessive hyphens",".click"],"industrial":{"category":"ICS Vendor","sector":"Energy / Utilities","words":["abb","substation"],"techniques":["T0817"]}},
+{"domain":"yokogawa-centum-vpn-gateway.top","source":"CertStream","score":87,"level":"high","target":"yokogawa","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["vpn","gateway",".top"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Chemical","words":["yokogawa","centum"],"techniques":["T0817"]}},
+{"domain":"rockwell-factorytalk-license-portal.xyz","source":"CertStream","score":87,"level":"high","target":"rockwell","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["license","portal",".xyz"],"industrial":{"category":"ICS Vendor","sector":"Manufacturing","words":["rockwell","factorytalk"],"techniques":["T0817"]}},
+{"domain":"omron-plc-firmware-patch.buzz","source":"openSquat","score":87,"level":"high","target":"omron","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["firmware","patch",".buzz"],"industrial":{"category":"PLC/RTU","sector":"Manufacturing / Automotive","words":["omron","plc"],"techniques":["T0817"]}},
+{"domain":"emerson-deltav-support-login.icu","source":"CertStream","score":87,"level":"high","target":"emerson","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","support",".icu"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Chemical","words":["emerson","deltav"],"techniques":["T0817"]}},
+{"domain":"paypal-secure-login-verify-account.tk","source":"CertStream","score":80,"level":"high","target":"paypal","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","account","secure","Excessive hyphens",".tk"],"industrial":null},
+{"domain":"microsoft-account-verify-password-reset.xyz","source":"CertStream","score":80,"level":"high","target":"microsoft","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["verify","account","password","reset","Excessive hyphens",".xyz"],"industrial":null},
+{"domain":"okta-login-auth-reset-password.ga","source":"openSquat","score":80,"level":"high","target":"okta","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","auth","password","reset","Excessive hyphens",".ga"],"industrial":null},
+{"domain":"apple-support-account-verify-update.click","source":"CertStream","score":80,"level":"high","target":"apple","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["verify","account","update","support","Excessive hyphens",".click"],"industrial":null},
+{"domain":"whatsapp-verify-login-update.xyz","source":"CertStream","score":73,"level":"high","target":"whatsapp","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":3.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","update",".xyz"],"industrial":null},
+{"domain":"amazon-account-suspend-verify.top","source":"openSquat","score":73,"level":"high","target":"amazon","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":3.0,"dns":5.0},"multiplier":1.0,"found":["verify","account","suspend",".top"],"industrial":null},
+{"domain":"linkedin-login-verify-account.rest","source":"CertStream","score":72,"level":"high","target":"linkedin","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","account",".rest"],"industrial":null},
+{"domain":"github-account-verify-login.icu","source":"CertStream","score":72,"level":"high","target":"github","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","account",".icu"],"industrial":null},
+{"domain":"salesforce-login-auth-verify.click","source":"openSquat","score":72,"level":"high","target":"salesforce","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","auth",".click"],"industrial":null},
+{"domain":"google-account-login-alert.top","source":"CertStream","score":70,"level":"high","target":"google","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":0.0,"dns":5.0},"multiplier":1.0,"found":["login","account","alert",".top"],"industrial":null},
+{"domain":"mqtt-gateway-firmware-update.top","source":"CertStream","score":66,"level":"medium","target":"","parts":{"similarity":14.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["update","firmware","gateway",".top"],"industrial":{"category":"IoT/IIoT","sector":"Unknown","words":["mqtt","firmware-update"],"techniques":[]}},
+{"domain":"scada-hmi-remote-access-login.xyz","source":"CertStream","score":63,"level":"medium","target":"","parts":{"similarity":14.0,"patterns":13.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","remote-access","Excessive hyphens",".xyz"],"industrial":{"category":"SCADA/HMI","sector":"Unknown","words":["scada","hmi"],"techniques":[]}}
+]}</script>
+<script>
+(function () {
+  'use strict';
+  var data = JSON.parse(document.getElementById('sample').textContent).names;
+  var $ = function (id) { return document.getElementById(id); };
+  var labels = {
+    similarity: 'Brand in the name', patterns: 'Words in the name', tld: 'Ending of the name',
+    homograph: 'Look-alike letters', entropy: 'Random letters', dns: 'No answer in DNS'
+  };
+  var words = { critical: 'Critical', high: 'High', medium: 'Medium' };
+  var chosen = data[0].domain;
+
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined) n.textContent = text;
+    return n;
+  }
+  function track(share) {
+    var t = el('span', 'track');
+    var i = el('i');
+    i.style.setProperty('--w', share);
+    t.appendChild(i);
+    return t;
+  }
+  function visible() {
+    var q = $('q').value.trim().toLowerCase(), level = $('level').value, source = $('source').value;
+    return data.filter(function (d) {
+      return (!q || d.domain.indexOf(q) > -1) && (!level || d.level === level) && (!source || d.source === source);
+    });
+  }
+  function figures(list) {
+    var count = function (l) { return list.filter(function (d) { return d.level === l; }).length; };
+    var mean = list.length ? Math.round(list.reduce(function (a, d) { return a + d.score; }, 0) / list.length) : 0;
+    var box = $('figures');
+    box.textContent = '';
+    [['Names', list.length], ['Critical', count('critical')], ['High', count('high')], ['Medium', count('medium')], ['Mean score', mean]].forEach(function (f) {
+      var d = el('div');
+      d.appendChild(el('dt', '', f[0]));
+      d.appendChild(el('dd', '', f[1]));
+      box.appendChild(d);
+    });
+  }
+  function rows() {
+    var list = visible(), body = $('rows');
+    body.textContent = '';
+    list.forEach(function (d) {
+      var tr = el('tr', d.level + (d.domain === chosen ? ' on' : '')), name = el('td'), score = el('td', 'score'), pick = el('button', 'pick'), m = el('div', 'meter');
+      pick.type = 'button';
+      pick.setAttribute('aria-pressed', d.domain === chosen);
+      pick.appendChild(el('b', '', d.domain));
+      pick.appendChild(el('span', '', (d.target ? 'Imitates ' + d.target : 'Industrial words, no brand') + ', from ' + d.source));
+      pick.addEventListener('click', function () { chosen = d.domain; rows(); why(true); });
+      name.appendChild(pick);
+      m.appendChild(el('b', '', d.score));
+      m.appendChild(track(d.score / 100));
+      score.appendChild(m);
+      tr.appendChild(name);
+      tr.appendChild(score);
+      body.appendChild(tr);
+    });
+    $('none').hidden = list.length > 0;
+    figures(list);
+  }
+  function why(moved) {
+    var d = data.filter(function (x) { return x.domain === chosen; })[0], box = $('why');
+    box.className = 'why ' + d.level;
+    box.textContent = '';
+    var big = el('p', 'big');
+    big.appendChild(el('b', '', d.score));
+    big.appendChild(el('span', '', words[d.level] + ' risk'));
+    box.appendChild(big);
+    box.appendChild(el('h2', '', d.domain));
+    var ul = el('ul', 'parts'), sum = 0;
+    Object.keys(labels).map(function (k) { return [k, d.parts[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (p) {
+      var li = el('li', p[1] ? '' : 'zero');
+      li.appendChild(el('span', '', labels[p[0]]));
+      li.appendChild(track(p[1] / 35));
+      li.appendChild(el('span', 'n', String(p[1])));
+      ul.appendChild(li);
+      sum += p[1];
+    });
+    box.appendChild(ul);
+    box.appendChild(el('p', 'sum', d.multiplier > 1
+      ? sum + ' points, times ' + d.multiplier.toFixed(1) + ' for an industrial target, gives ' + (sum * d.multiplier > 100 ? 'more than 100, where the score stops.' : d.score + '.')
+      : sum + ' points in all.'));
+    var more = el('dl', 'more');
+    var add = function (t, v) { var x = el('div'); x.appendChild(el('dt', '', t)); x.appendChild(el('dd', '', v)); more.appendChild(x); };
+    add('Found in the name', d.found.join(', ').replace('Excessive hyphens', 'many hyphens'));
+    if (d.industrial) {
+      add('Industrial words', d.industrial.words.join(', '));
+      if (d.industrial.sector !== 'Unknown') add('Sector', d.industrial.sector);
+      if (d.industrial.techniques.length) add('ATT&CK for ICS', d.industrial.techniques.join(', '));
+    }
+    box.appendChild(more);
+    // on a phone the reasons sit above the list, so the page goes back up to them
+    if (moved && matchMedia('(max-width: 960px)').matches) box.scrollIntoView({ block: 'start' });
+  }
+  ['q', 'level', 'source'].forEach(function (id) { $(id).addEventListener('input', rows); });
+  $('filters').addEventListener('submit', function (e) { e.preventDefault(); });
+  rows();
+  why(false);
+})();
+</script>
+<!-- guide -->
+<dialog class="sq sq-notice" id="sq-notice" aria-labelledby="sq-nh" aria-describedby="sq-np">
+  <div class="sq-in">
+    <img src="about/mark.svg" width="52" height="52" alt="">
+    <h2 id="sq-nh"><span data-l="ar" lang="ar" dir="rtl">تنويه</span><span data-l="en" lang="en" dir="ltr">Disclaimer</span></h2>
+    <p id="sq-np"><span data-l="ar" lang="ar" dir="rtl">هذه الأداة عمل مستقل لعلي العنزي ولا تمثل أي شركة يظهر اسمها في الأمثلة، والأسماء في هذه الصفحة عينة مختلقة، والدرجة تقدير يعين المحلل ولا تكفي وحدها للحكم على موقع أو طلب إغلاقه.</span><span data-l="en" lang="en" dir="ltr">PhishWatch is independent work by Ali AlEnezi and speaks for none of the companies whose names appear in the examples. The names on this page are made up. A score is a hint for an analyst, never enough by itself to accuse a site or ask for its removal.</span></p>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-enter autofocus><span data-l="ar" lang="ar" dir="rtl">ابدأ الاستخدام</span><span data-l="en" lang="en" dir="ltr">Continue</span></button>
+      <button type="button" class="sq-text" data-tour><span data-l="ar" lang="ar" dir="rtl">جولة في الأداة</span><span data-l="en" lang="en" dir="ltr">Take the tour</span></button>
+      <button type="button" class="sq-text" data-sq-lang><span data-l="ar" lang="ar" dir="rtl">English</span><span data-l="en" lang="en" dir="ltr">العربية</span></button>
     </div>
-    <div class="toast-container" id="toastContainer"></div>
-
-    <script>
-    const demoDetections = [
-        { domain: "paypal-verify-account-secure.tk", score: 96, source: "CertStream", target: "paypal", typo: true, time: "1m ago" },
-        { domain: "microsoft-365-password-reset.xyz", score: 94, source: "CertStream", target: "microsoft", typo: false, time: "3m ago" },
-        { domain: "amazon-prime-billing-update.click", score: 92, source: "OpenSquat", target: "amazon", typo: true, time: "5m ago" },
-        { domain: "chase-bank-login-secure.ml", score: 93, source: "CertStream", target: "chase", typo: false, time: "7m ago" },
-        { domain: "apple-id-verify-now.cf", score: 91, source: "CertStream", target: "apple", typo: false, time: "9m ago" },
-        { domain: "g00gle-account-security.top", score: 95, source: "OpenSquat", target: "google", typo: true, time: "11m ago" },
-        { domain: "netflix-payment-expired.buzz", score: 88, source: "CertStream", target: "netflix", typo: false, time: "13m ago" },
-        { domain: "coinbase-wallet-verify.ga", score: 90, source: "CertStream", target: "coinbase", typo: false, time: "15m ago" },
-        { domain: "metamask-unlock-wallet.icu", score: 89, source: "OpenSquat", target: "metamask", typo: false, time: "17m ago" },
-        { domain: "fedex-tracking-delivery.cam", score: 85, source: "CertStream", target: "fedex", typo: false, time: "19m ago" },
-        { domain: "dropbox-shared-document.rest", score: 82, source: "CertStream", target: "dropbox", typo: false, time: "21m ago" },
-        { domain: "wellsfarg0-alert-login.tk", score: 94, source: "OpenSquat", target: "wellsfargo", typo: true, time: "23m ago" },
-        { domain: "zoom-meeting-invitation.download", score: 81, source: "CertStream", target: "zoom", typo: false, time: "25m ago" },
-        { domain: "instagram-verify-badge.ml", score: 79, source: "CertStream", target: "instagram", typo: false, time: "27m ago" },
-        { domain: "stripe-payment-failed.cf", score: 86, source: "OpenSquat", target: "stripe", typo: false, time: "29m ago" },
-        { domain: "slack-workspace-upgrade.xyz", score: 78, source: "CertStream", target: "slack", typo: false, time: "31m ago" },
-        { domain: "usps-package-redelivery.top", score: 83, source: "OpenSquat", target: "usps", typo: false, time: "33m ago" },
-        { domain: "okta-sso-verify-identity.ga", score: 87, source: "CertStream", target: "okta", typo: false, time: "35m ago" },
-        { domain: "discord-nitro-free-gift.click", score: 80, source: "CertStream", target: "discord", typo: false, time: "37m ago" },
-        { domain: "binance-account-suspended.buzz", score: 84, source: "OpenSquat", target: "binance", typo: false, time: "39m ago" },
-    ];
-
-    function riskClass(s) { return s >= 90 ? 'critical' : s >= 70 ? 'high' : s >= 50 ? 'medium' : 'low'; }
-
-    const feed = document.getElementById('demoFeed');
-    feed.innerHTML = demoDetections.map(d => {
-        const typo = d.typo ? '<span class="typo-tag">Typosquat</span>' : '';
-        return `<div class="feed-item"><div><div class="feed-item__domain">${d.domain}</div><div class="feed-item__meta"><span>${d.source}</span><span>${d.time}</span><span class="target-tag">${d.target}</span>${typo}</div></div><span class="risk-pill risk-pill--${riskClass(d.score)}">${d.score}</span></div>`;
-    }).join('');
-
-    Chart.defaults.color = '#7a8baa'; Chart.defaults.borderColor = '#1e2a42';
-    new Chart(document.getElementById('chartRisk'), { type: 'doughnut', data: { labels: ['Critical','High','Medium','Low'], datasets: [{ data: [24,67,38,12], backgroundColor: ['#ef4444','#f97316','#eab308','#22c55e'], borderWidth: 0 }] }, options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } } } } });
-    new Chart(document.getElementById('chartTimeline'), { type: 'bar', data: { labels: ['0:00','2:00','4:00','6:00','8:00','10:00','12:00','14:00','16:00','18:00','20:00','22:00'], datasets: [{ label: 'Detections', data: [5,3,2,6,12,18,22,28,24,19,13,8], backgroundColor: '#3b82f6', borderRadius: 4 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#1e2a42' } } } } });
-
-    const liveDomains = [
-        { domain: "linkedin-profile-verify.tk", score: 86, target: "linkedin" },
-        { domain: "aws-console-signin.xyz", score: 91, target: "aws" },
-        { domain: "spotify-premium-free.buzz", score: 77, target: "spotify" },
-        { domain: "github-2fa-recovery.ml", score: 88, target: "github" },
-        { domain: "venmo-payment-pending.click", score: 82, target: "venmo" },
-        { domain: "tiktok-creator-fund.ga", score: 79, target: "tiktok" },
-        { domain: "cloudflare-security-alert.top", score: 84, target: "cloudflare" },
-    ];
-    let idx = 0;
-    setInterval(() => {
-        const d = liveDomains[idx % liveDomains.length]; idx++;
-        const el = document.getElementById('sTotal'); el.textContent = parseInt(el.textContent) + 1;
-        if (d.score >= 90) { const c = document.getElementById('sCrit'); c.textContent = parseInt(c.textContent) + 1; }
-        if (d.score >= 70) { const h = document.getElementById('sHigh'); h.textContent = parseInt(h.textContent) + 1; }
-        if (d.score >= 75) {
-            const toast = document.createElement('div'); toast.className = 'toast';
-            toast.innerHTML = `<div class="toast__title">🚨 ${d.score >= 90 ? 'CRITICAL' : 'HIGH'} Threat</div><div class="toast__domain">${d.domain}</div><div class="toast__score">Score: ${d.score}/100 · Targeting: ${d.target}</div>`;
-            document.getElementById('toastContainer').appendChild(toast);
-            setTimeout(() => toast.remove(), 5000);
-        }
-        const item = document.createElement('div'); item.className = 'feed-item'; item.style.animation = 'slideIn 0.3s ease';
-        item.innerHTML = `<div><div class="feed-item__domain">${d.domain}</div><div class="feed-item__meta"><span>CertStream</span><span>just now</span><span class="target-tag">${d.target}</span></div></div><span class="risk-pill risk-pill--${riskClass(d.score)}">${d.score}</span>`;
-        feed.insertBefore(item, feed.firstChild);
-    }, 3500);
-    </script>
+  </div>
+</dialog>
+<dialog class="sq sq-tour" id="sq-tour" aria-label="جولة في الأداة | A tour of the tool">
+  <div class="sq-ring" aria-hidden="true"></div>
+  <div class="sq-card">
+    <p class="sq-n"></p>
+    <div aria-live="polite">
+      <div class="sq-step" data-at="#figures" hidden><h2><span data-l="ar" lang="ar" dir="rtl">خلاصة العينة</span><span data-l="en" lang="en" dir="ltr">The sample in figures</span></h2><p><span data-l="ar" lang="ar" dir="rtl">عدد الأسماء ودرجات خطورتها، وتتغير الأرقام مع كل تصفية.</span><span data-l="en" lang="en" dir="ltr">How many names there are and how serious. The figures follow the filters.</span></p></div>
+      <div class="sq-step" data-at="#filters" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البحث والتصفية</span><span data-l="en" lang="en" dir="ltr">Search and filter</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ابحث بجزء من الاسم أو اختر مستوى الخطورة ومصدر الاسم.</span><span data-l="en" lang="en" dir="ltr">Look for part of a name, or keep one level of risk or one source.</span></p></div>
+      <div class="sq-step" data-at="#names" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأسماء</span><span data-l="en" lang="en" dir="ltr">The names</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر اسما لترى سبب درجته.</span><span data-l="en" lang="en" dir="ltr">Choose a name to see why it scored what it did.</span></p></div>
+      <div class="sq-step" data-at="#why" hidden><h2><span data-l="ar" lang="ar" dir="rtl">سبب الدرجة</span><span data-l="en" lang="en" dir="ltr">Where the score comes from</span></h2><p><span data-l="ar" lang="ar" dir="rtl">نصيب كل جزء من الدرجة، ثم الكلمات التي وجدت في الاسم.</span><span data-l="en" lang="en" dir="ltr">What each part added, then the words that were found in the name.</span></p></div>
+      <div class="sq-step" data-at="#score table" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أجزاء الدرجة وأوزانها</span><span data-l="en" lang="en" dir="ltr">The parts and their weights</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ستة أجزاء مجموعها 100، وأمام كل جزء ما تنظر إليه الأداة.</span><span data-l="en" lang="en" dir="ltr">Six parts that add up to 100, and what the tool looks at for each.</span></p></div>
+      <div class="sq-step" data-at="#run" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Run it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">شغل لوحة المتابعة على جهازك، أو افحص اسما واحدا من سطر الأوامر.</span><span data-l="en" lang="en" dir="ltr">Start the dashboard on your own machine, or check one name on the command line.</span></p></div>
+    </div>
+    <div class="sq-go">
+      <button type="button" class="sq-btn" data-next><span class="more"><span data-l="ar" lang="ar" dir="rtl">التالي</span><span data-l="en" lang="en" dir="ltr">Next</span></span><span class="last"><span data-l="ar" lang="ar" dir="rtl">إنهاء</span><span data-l="en" lang="en" dir="ltr">Done</span></span></button>
+      <button type="button" class="sq-text" data-back><span data-l="ar" lang="ar" dir="rtl">السابق</span><span data-l="en" lang="en" dir="ltr">Back</span></button>
+      <button type="button" class="sq-text" data-end><span data-l="ar" lang="ar" dir="rtl">إنهاء الجولة</span><span data-l="en" lang="en" dir="ltr">End the tour</span></button>
+    </div>
+  </div>
+</dialog>
+<script src="about/guide.js" data-key="phishwatch-notice" defer></script>
+<!-- /guide -->
 </body>
 </html>
