@@ -1,10 +1,8 @@
 """PhishWatch test suite."""
 
-import pytest
 from phishwatch.core.domain_analyzer import DomainAnalyzer
+from phishwatch.core.ics_iot_detector import ICSCategory, ICSIoTDetector
 from phishwatch.core.threat_classifier import ThreatClassifier
-from phishwatch.core.ics_iot_detector import ICSIoTDetector, ICSCategory
-
 
 # ── Domain Analyzer ───────────────────────────────────────────────────────
 
@@ -144,7 +142,13 @@ class TestThreatClassifier:
         assert self.classifier.classify(15) == "MINIMAL"
 
     def test_report_includes_ics_context(self):
-        analysis = {"similarity": {"target": "abb"}, "risk_factors": [], "entropy": 3.0, "homograph": {"detected": False}, "technical": {}}
+        analysis = {
+            "similarity": {"target": "abb"},
+            "risk_factors": [],
+            "entropy": 3.0,
+            "homograph": {"detected": False},
+            "technical": {},
+        }
         detector = ICSIoTDetector()
         ics_det = detector.analyze("abb-control-system.tk")
         score = self.classifier.calculate_risk("abb-control-system.tk", analysis, ics_det)
@@ -171,4 +175,4 @@ class TestIntegration:
         assert report["risk_score"] > 0
         assert report["threat_level"] in ["CRITICAL", "HIGH", "MEDIUM", "LOW", "MINIMAL"]
         assert "ics_context" in report
-        assert "schneider" in report["ics_context"]["vendors"] or "schneider-electric" in report["ics_context"]["vendors"]
+        assert "schneider" in report["ics_context"]["vendors"]

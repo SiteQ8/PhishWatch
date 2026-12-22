@@ -9,7 +9,6 @@ Maps detections to MITRE ATT&CK for ICS where applicable.
 import logging
 import re
 from dataclasses import dataclass, field
-from datetime import datetime
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
@@ -88,15 +87,26 @@ class ICSIoTDetector:
 
         # Category keywords
         self._category_map: Dict[ICSCategory, List[str]] = {
-            ICSCategory.SCADA: ["scada", "hmi", "historian", "wincc", "wonderware", "factorytalk", "ifix", "genesis"],
-            ICSCategory.PLC: ["plc", "rtu", "step7", "tia-portal", "codesys", "ladder", "structured-text"],
-            ICSCategory.DCS: ["dcs", "deltav", "centum", "ovation", "experion", "foxboro", "prosafe"],
+            ICSCategory.SCADA: [
+                "scada", "hmi", "historian", "wincc",
+                "wonderware", "factorytalk", "ifix", "genesis",
+            ],
+            ICSCategory.PLC: [
+                "plc", "rtu", "step7", "tia-portal", "codesys", "ladder", "structured-text",
+            ],
+            ICSCategory.DCS: [
+                "dcs", "deltav", "centum", "ovation", "experion", "foxboro", "prosafe",
+            ],
             ICSCategory.PROTOCOL: self.protocols,
             ICSCategory.VENDOR: self.vendors,
             ICSCategory.IOT: self.iot_terms,
-            ICSCategory.SAFETY: ["sis", "safety-system", "triconex", "tristation", "esd", "fire-gas", "prosafe"],
+            ICSCategory.SAFETY: [
+                "sis", "safety-system", "triconex", "tristation", "esd", "fire-gas", "prosafe",
+            ],
             ICSCategory.ENERGY: ["smart-grid", "substation", "power-plant", "turbine", "generator"],
-            ICSCategory.BUILDING: ["bms", "building-management", "hvac", "bacnet", "knx", "lonworks"],
+            ICSCategory.BUILDING: [
+                "bms", "building-management", "hvac", "bacnet", "knx", "lonworks",
+            ],
             ICSCategory.SUPPLY_CHAIN: ["firmware-update", "patch", "license-server", "activation"],
             ICSCategory.FIRMWARE: ["firmware", "update-portal", "device-update", "ota-update"],
         }
@@ -170,12 +180,12 @@ class ICSIoTDetector:
         detection.description = self._describe(domain, detection)
 
         # Deduplicate MITRE
-        detection.mitre_techniques = list(set(detection.mitre_techniques))
+        detection.mitre_techniques = sorted(set(detection.mitre_techniques))
 
         return detection
 
     def bulk_analyze(self, domains: List[str]) -> List[Tuple[str, ICSDetection]]:
-        """Analyse many domains. Returns list of (domain, detection) pairs where is_ics_targeted is True."""
+        """The industrial names among many, each with what was found in it."""
         results = []
         for d in domains:
             det = self.analyze(d)

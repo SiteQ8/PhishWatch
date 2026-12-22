@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.1.0, 22 December 2026
+
+The score has a new scale, so scores from 2.0.0 cannot be compared with the new ones. Before, a name without an industrial word stopped at 63 and could never be high or critical.
+
+- Six parts that add up to 100, and each can reach its full points. The age and the country of a name are gone from the score, because they were never collected and gave every name the same value
+- An industrial word without a brand counts as a target. The multiplier of industrial names is the same as before
+- Look-alike letters are read as the letters they imitate, so the brand behind them is found, also in a name in its `xn--` form
+- The .com of a brand no longer counts as an imitation of it
+- 22 industrial words join the watched ones. Without them no industrial name came through the certificate stream
+- The source filter of the dashboard finds the names from CertStream. The certificate log has its own field, in the details and in the export
+- `CRITICAL_THRESHOLD`, `HIGH_THRESHOLD` and `LOG_LEVEL` work, and Docker Compose reads all settings from `.env`. Settings that did nothing are removed
+- The results of openSquat are read in the form it writes them today
+- A name is listed once, though its certificate is in several logs
+
 ## 2.0.0, 7 March 2026
 
 Rewritten as a package (`phishwatch.core`) with a new API under `/api/v2/`.

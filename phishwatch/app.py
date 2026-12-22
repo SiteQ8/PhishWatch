@@ -7,6 +7,7 @@ Author: Ali AlEnezi (SiteQ8)
 
 import csv
 import io
+import itertools
 import json
 import logging
 import os
@@ -15,18 +16,19 @@ import time
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
-from flask import Flask, render_template, jsonify, request, Response
+from flask import Flask, Response, jsonify, render_template, request
 from flask_socketio import SocketIO, emit
 
 from phishwatch import __version__
 from phishwatch.config import Config
-from phishwatch.core.domain_analyzer import DomainAnalyzer
-from phishwatch.core.threat_classifier import ThreatClassifier
-from phishwatch.core.ics_iot_detector import ICSIoTDetector
 from phishwatch.core.certstream_monitor import CertStreamMonitor
+from phishwatch.core.domain_analyzer import DomainAnalyzer
+from phishwatch.core.ics_iot_detector import ICSIoTDetector
 from phishwatch.core.opensquat_integration import OpenSquatIntegration
+from phishwatch.core.threat_classifier import ThreatClassifier
 
-logging.basicConfig(level=logging.INFO, format=Config.LOG_FORMAT)
+logging.basicConfig(format=Config.LOG_FORMAT)
+logging.getLogger().setLevel(Config.LOG_LEVEL.upper())
 logger = logging.getLogger(__name__)
 
 
@@ -47,7 +49,7 @@ class PhishWatch:
 
         # Engines
         self.analyzer = DomainAnalyzer()
-        self.classifier = ThreatClassifier()
+        self.classifier = ThreatClassifier(self.cfg)
         self.ics_detector = ICSIoTDetector(self.cfg)
         self.certstream = CertStreamMonitor(
             url=self.cfg.CERTSTREAM_URL,
@@ -57,6 +59,7 @@ class PhishWatch:
 
         # State
         self.detections: List[Dict] = []
+        self._ids = itertools.count(1)
         self.monitoring = False
         self._opensquat_thread: Optional[threading.Thread] = None
         self._lock = threading.Lock()
@@ -153,7 +156,7 @@ class PhishWatch:
             # CSV
             buf = io.StringIO()
             fields = [
-                "id", "domain", "risk_score", "threat_level", "source",
+                "id", "domain", "risk_score", "threat_level", "source", "log",
                 "timestamp", "similarity_target", "ics_targeted", "ics_category",
                 "ics_sector", "ip_address",
             ]
@@ -166,6 +169,7 @@ class PhishWatch:
                     "risk_score": d.get("risk_score"),
                     "threat_level": d.get("threat_level"),
                     "source": d.get("source"),
+                    "log": d.get("log", ""),
                     "timestamp": d.get("timestamp"),
                     "similarity_target": d.get("similarity", {}).get("target", ""),
                     "ics_targeted": d.get("ics_targeted", False),
@@ -226,7 +230,7 @@ class PhishWatch:
                 results = self.opensquat.scan()
                 for r in results:
                     if self.monitoring:
-                        self._on_domain_found(r["domain"], {"source": "OpenSquat"})
+                        self._on_domain_found(r["domain"], {"source": "openSquat"})
             except Exception as exc:
                 logger.error("OpenSquat loop error: %s", exc)
             # Sleep in small increments so we can stop quickly
@@ -237,6 +241,9 @@ class PhishWatch:
 
     def _on_domain_found(self, domain: str, metadata: Dict) -> None:
         """Callback when a suspicious domain is detected."""
+        # One certificate goes to several logs, and the openSquat feed is read again and again
+        if any(d["domain"] == domain for d in self.detections):
+            return
         try:
             analysis = self.analyzer.analyze(domain)
             ics_det = self.ics_detector.analyze(domain)
@@ -247,12 +254,13 @@ class PhishWatch:
 
             level = self.classifier.classify(score)
             detection = {
-                "id": len(self.detections) + 1,
+                "id": next(self._ids),
                 "domain": domain,
                 "risk_score": score,
                 "threat_level": level,
                 "color": self.classifier.color(score),
-                "source": metadata.get("source_name", metadata.get("source", "CertStream")),
+                "source": metadata.get("source", "CertStream"),
+                "log": metadata.get("log", ""),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "similarity": analysis.get("similarity", {}),
                 "risk_factors": analysis.get("risk_factors", []),
@@ -290,14 +298,8 @@ class PhishWatch:
     def _filter(self, risk: str, source: str, ics_only: bool = False) -> List[Dict]:
         result = self.detections
         if risk != "all":
-            thresholds = {
-                "critical": (90, 101),
-                "high": (70, 90),
-                "medium": (50, 70),
-                "low": (0, 50),
-            }
-            lo, hi = thresholds.get(risk, (0, 101))
-            result = [d for d in result if lo <= d["risk_score"] < hi]
+            levels = ("LOW", "MINIMAL") if risk == "low" else (risk.upper(),)
+            result = [d for d in result if d["threat_level"] in levels]
         if source != "all":
             result = [d for d in result if d["source"].lower() == source.lower()]
         if ics_only:
@@ -306,8 +308,8 @@ class PhishWatch:
 
     def _calc_stats(self) -> Dict:
         n = len(self.detections)
-        crit = sum(1 for d in self.detections if d["risk_score"] >= 90)
-        high = sum(1 for d in self.detections if 70 <= d["risk_score"] < 90)
+        crit = sum(1 for d in self.detections if d["threat_level"] == "CRITICAL")
+        high = sum(1 for d in self.detections if d["threat_level"] == "HIGH")
         ics = sum(1 for d in self.detections if d.get("ics_targeted"))
         avg = sum(d["risk_score"] for d in self.detections) / n if n else 0.0
         return {

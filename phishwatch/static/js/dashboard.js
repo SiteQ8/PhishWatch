@@ -100,7 +100,7 @@ class PhishWatchDashboard {
             return;
         }
         container.innerHTML = filtered.slice(0, 80).map(d => {
-            const rc = this.riskClass(d.risk_score);
+            const rc = this.riskClass(d);
             const time = this.timeAgo(d.timestamp);
             const target = d.similarity?.target;
             const targetBadge = target ? `<span>Imitates ${target}</span>` : '';
@@ -123,7 +123,7 @@ class PhishWatchDashboard {
         const tbody = document.getElementById('detectionsBody');
         if (!tbody) return;
         tbody.innerHTML = this.detections.slice(0, 200).map(d => {
-            const rc = this.riskClass(d.risk_score);
+            const rc = this.riskClass(d);
             return `<tr onclick="dashboard.showDetail(${d.id})" style="cursor:pointer">
                 <td class="mono">${this.esc(d.domain)}</td>
                 <td><span class="risk-pill risk-pill--${rc}">${d.risk_score}</span></td>
@@ -144,7 +144,7 @@ class PhishWatchDashboard {
             return;
         }
         container.innerHTML = critical.slice(0, 50).map(d => {
-            const rc = this.riskClass(d.risk_score);
+            const rc = this.riskClass(d);
             return `<div class="feed-item" onclick="dashboard.showDetail(${d.id})">
                 <div>
                     <div class="feed-item__domain">${this.esc(d.domain)}</div>
@@ -152,7 +152,6 @@ class PhishWatchDashboard {
                         <span>${this.level(d.threat_level)}</span>
                         <span>${d.similarity?.target || 'No brand'}</span>
                         <span>${this.timeAgo(d.timestamp)}</span>
-                        ${d.similarity?.typosquat ? '<span>Altered brand</span>' : ''}
                         ${d.homograph?.detected ? '<span>Look-alike letters</span>' : ''}
                         ${d.ics_targeted ? '<span>Industrial</span>' : ''}
                     </div>
@@ -195,7 +194,7 @@ class PhishWatchDashboard {
                 <div class="detail-item"><label>Entropy</label><span class="mono">${(d.entropy || 0).toFixed(2)}</span></div>
                 <div class="detail-item"><label>IP address</label><span class="mono">${d.ip_address || 'None'}</span></div>
                 <div class="detail-item"><label>Look-alike letters</label><span>${d.homograph?.detected ? 'Yes' : 'No'}</span></div>
-                <div class="detail-item"><label>Altered brand</label><span>${d.similarity?.typosquat ? 'Yes' : 'No'}</span></div>
+                <div class="detail-item"><label>Log</label><span>${this.esc(d.log) || 'None'}</span></div>
             </div>
             ${icsSection}
             <div style="margin-top:1rem">
@@ -264,7 +263,7 @@ class PhishWatchDashboard {
 
     updateCharts() {
         if (this.charts.risk) {
-            const c = this.detections.reduce((a,d) => { if(d.risk_score>=90) a[0]++; else if(d.risk_score>=70) a[1]++; else if(d.risk_score>=50) a[2]++; else a[3]++; return a; }, [0,0,0,0]);
+            const c = ['critical', 'high', 'medium', 'low'].map(l => this.detections.filter(d => this.riskClass(d) === l).length);
             this.charts.risk.data.datasets[0].data = c; this.charts.risk.update('none');
         }
         if (this.charts.timeline) {
@@ -278,7 +277,7 @@ class PhishWatchDashboard {
         let list = [...this.detections];
         const risk = document.getElementById('filterRisk')?.value || 'all';
         const source = document.getElementById('filterSource')?.value || 'all';
-        if (risk !== 'all') { const ranges = {critical:[90,101],high:[70,90],medium:[50,70]}; const [lo,hi]=ranges[risk]||[0,101]; list=list.filter(d=>d.risk_score>=lo&&d.risk_score<hi); }
+        if (risk !== 'all') list = list.filter(d => this.riskClass(d) === risk);
         if (source !== 'all') list = list.filter(d => d.source.toLowerCase() === source);
         return list;
     }
@@ -286,7 +285,7 @@ class PhishWatchDashboard {
     applyFilters() { this.renderFeed(); }
 
     showToast(d) {
-        if (d.risk_score < 70) return;
+        if (!['critical', 'high'].includes(this.riskClass(d))) return;
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
         toast.className = 'toast';
@@ -306,7 +305,7 @@ class PhishWatchDashboard {
 
     setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
     level(l) { return l ? l[0] + l.slice(1).toLowerCase() : ''; }
-    riskClass(s) { return s >= 90 ? 'critical' : s >= 70 ? 'high' : s >= 50 ? 'medium' : 'low'; }
+    riskClass(d) { const l = d.threat_level.toLowerCase(); return l === 'minimal' ? 'low' : l; }
     timeAgo(ts) { const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000); if (s<60) return s+'s ago'; if (s<3600) return Math.floor(s/60)+'m ago'; if (s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }
     esc(str) { const d = document.createElement('div'); d.textContent = str || ''; return d.innerHTML; }
 }

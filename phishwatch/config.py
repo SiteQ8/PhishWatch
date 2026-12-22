@@ -4,7 +4,7 @@ Central configuration management for all components.
 """
 
 import os
-from typing import List, Dict
+from typing import Dict, List
 
 
 class Config:
@@ -12,12 +12,9 @@ class Config:
 
     # Flask
     SECRET_KEY = os.environ.get("SECRET_KEY", "phishwatch-dev-key-change-in-production")
-    SOCKETIO_ASYNC_MODE = "threading"
 
-    # App metadata
+    # Name the API gives in /api/v2/status
     APP_NAME = "PhishWatch"
-    APP_VERSION = "2.0.0"
-    APP_DESCRIPTION = "Finds look-alike names in the certificate logs"
 
     # CertStream
     CERTSTREAM_URL = os.environ.get("CERTSTREAM_URL", "wss://certstream.calidog.io/")
@@ -25,11 +22,10 @@ class Config:
     # OpenSquat
     OPENSQUAT_SCAN_INTERVAL = int(os.environ.get("OPENSQUAT_SCAN_INTERVAL", 1800))
 
-    # Storage
+    # Detections held in memory
     MAX_DETECTIONS = int(os.environ.get("MAX_DETECTIONS", 5000))
-    DATABASE_URI = os.environ.get("DATABASE_URI", "sqlite:///phishwatch.db")
 
-    # Thresholds
+    # The lowest score of each level. A name under the medium one is not kept.
     CRITICAL_THRESHOLD = int(os.environ.get("CRITICAL_THRESHOLD", 90))
     HIGH_THRESHOLD = int(os.environ.get("HIGH_THRESHOLD", 70))
     MEDIUM_THRESHOLD = int(os.environ.get("MEDIUM_THRESHOLD", 50))
@@ -38,11 +34,7 @@ class Config:
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
     LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 
-    # Export
-    EXPORT_FORMATS = ["csv", "json", "pdf", "stix"]
-    MAX_EXPORT_RECORDS = 50000
-
-    # Default Brand Watchlist
+    # Words a name in the certificate stream must contain to be looked at
     DEFAULT_WATCHLIST: List[str] = [
         # Major tech / cloud
         "paypal", "microsoft", "google", "amazon", "apple",
@@ -66,25 +58,19 @@ class Config:
         "metamask", "ledger", "phantom", "opensea",
         # Shipping / logistics
         "fedex", "ups", "usps", "dhl",
+        # Industrial vendors and words
+        "siemens", "schneider", "rockwell", "honeywell", "abb",
+        "emerson", "yokogawa", "omron", "beckhoff", "moxa",
+        "advantech", "triconex", "foxboro", "wonderware",
+        "factorytalk", "wincc", "codesys", "scada", "modbus",
+        "bacnet", "profinet", "mqtt",
     ]
 
-    # Threat Intelligence
+    # Endings that phishing names favour
     SUSPICIOUS_TLDS: List[str] = [
         ".tk", ".ml", ".cf", ".ga", ".buzz", ".click", ".download",
         ".loan", ".cricket", ".science", ".work", ".party",
         ".top", ".xyz", ".icu", ".cam", ".rest",
-    ]
-
-    HIGH_RISK_COUNTRIES: List[str] = ["RU", "CN", "KP", "IR"]
-
-    SUSPICIOUS_KEYWORDS: List[str] = [
-        "login", "signin", "sign-in", "verify", "account", "update",
-        "suspend", "confirm", "support", "billing", "payment",
-        "secure", "auth", "credential", "password", "reset",
-        "urgent", "alert", "notification", "activate", "unlock",
-        "recover", "restore", "validate", "expire", "renew",
-        "invoice", "receipt", "refund", "shipping", "delivery",
-        "track", "claim", "reward", "prize", "winner",
     ]
 
     # ICS / IoT / OT Module (Advanced Feature)
@@ -124,25 +110,3 @@ class Config:
         "T0865": "Spearphishing Attachment",
         "T0869": "Standard Application Layer Protocol",
     }
-
-
-class DevelopmentConfig(Config):
-    DEBUG = True
-
-
-class ProductionConfig(Config):
-    DEBUG = False
-    SECRET_KEY = os.environ.get("SECRET_KEY", "CHANGE-THIS-IN-PRODUCTION")
-
-
-class TestingConfig(Config):
-    DEBUG = True
-    TESTING = True
-
-
-config_map = {
-    "development": DevelopmentConfig,
-    "production": ProductionConfig,
-    "testing": TestingConfig,
-    "default": DevelopmentConfig,
-}

@@ -8,13 +8,19 @@ import threading
 from datetime import datetime
 from typing import Callable, Dict, List, Optional
 
+from phishwatch.core.domain_analyzer import DomainAnalyzer
+
 logger = logging.getLogger(__name__)
 
 
 class CertStreamMonitor:
     """Monitor CertStream for suspicious certificate issuances."""
 
-    def __init__(self, url: str = "wss://certstream.calidog.io/", keywords: Optional[List[str]] = None):
+    def __init__(
+        self,
+        url: str = "wss://certstream.calidog.io/",
+        keywords: Optional[List[str]] = None,
+    ):
         self.url = url
         self.keywords = [k.lower() for k in (keywords or [])]
         self._running = False
@@ -67,12 +73,14 @@ class CertStreamMonitor:
             leaf = message["data"]["leaf_cert"]
             domains = leaf.get("all_domains", [])
             meta = {
-                "source_name": message["data"]["source"]["name"],
+                "source": "CertStream",
+                "log": message["data"]["source"]["name"],
                 "issuer": leaf.get("issuer", {}).get("O", ""),
                 "seen": datetime.utcfromtimestamp(message["data"]["seen"]).isoformat() + "Z",
             }
 
             for domain in domains:
+                domain = domain[2:] if domain.startswith("*.") else domain
                 if self._is_interesting(domain):
                     if self._callback:
                         self._callback(domain, meta)
@@ -80,7 +88,7 @@ class CertStreamMonitor:
             logger.debug("Skipping malformed cert message: %s", exc)
 
     def _is_interesting(self, domain: str) -> bool:
-        dl = domain.lower().strip("*.")
+        dl = DomainAnalyzer.plain(domain)
         for kw in self.keywords:
             if kw in dl and kw != dl:
                 return True

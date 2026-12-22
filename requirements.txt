@@ -3,7 +3,6 @@ Flask>=2.3
 Flask-SocketIO>=5.3
 certstream>=1.12
 dnspython>=2.4
-python-whois>=0.8
 requests>=2.31
 Levenshtein>=0.21
 psutil>=5.9

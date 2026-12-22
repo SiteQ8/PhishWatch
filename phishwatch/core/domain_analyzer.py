@@ -10,7 +10,9 @@ import re
 import socket
 from collections import Counter
 from datetime import datetime
-from typing import Dict, List, Optional
+from typing import Dict, List
+
+from phishwatch.config import Config
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +48,24 @@ class DomainAnalyzer:
         "\u0261": "g", "\u0131": "i",
     }
 
+    @staticmethod
+    def readable(domain: str) -> str:
+        """The name as a visitor sees it. The logs hold it in its xn-- form."""
+        labels = []
+        for label in domain.split("."):
+            if label.lower().startswith("xn--"):
+                try:
+                    label = label[4:].encode("ascii").decode("punycode")
+                except UnicodeError:
+                    pass
+            labels.append(label)
+        return ".".join(labels)
+
+    @classmethod
+    def plain(cls, domain: str) -> str:
+        """The name with its look-alike letters turned into the plain ones they pass for."""
+        return "".join(cls.HOMOGRAPH_MAP.get(ch, ch) for ch in cls.readable(domain).lower())
+
     def analyze(self, domain: str) -> Dict:
         """Full analysis pipeline for a domain."""
         result: Dict = {
@@ -58,11 +78,12 @@ class DomainAnalyzer:
         }
 
         try:
-            result["similarity"] = self._similarity_analysis(domain)
-            result["entropy"] = self._shannon_entropy(domain.split(".")[0])
-            result["risk_factors"] = self._pattern_analysis(domain)
+            plain = self.plain(domain)
+            result["similarity"] = self._similarity_analysis(plain)
+            result["entropy"] = self._shannon_entropy(plain.split(".")[0])
+            result["risk_factors"] = self._pattern_analysis(plain)
             result["technical"] = self._technical_analysis(domain)
-            result["homograph"] = self._homograph_check(domain)
+            result["homograph"] = self._homograph_check(self.readable(domain))
         except Exception as exc:
             logger.error("Analysis error for %s: %s", domain, exc)
             result["error"] = str(exc)
@@ -76,8 +97,8 @@ class DomainAnalyzer:
         best = {"target": "", "score": 0, "distance": 999, "typosquat": False}
 
         for brand in self.KNOWN_BRANDS:
-            if brand not in dl:
-                continue
+            if brand not in dl or f".{dl}".endswith(f".{brand}.com"):
+                continue  # not there, or the brand's own site
             dist = self._levenshtein(brand, dl.split(".")[0])
             typo = self._is_typosquat(brand, dl)
             score = max(0, 100 - dist * 8)
@@ -141,9 +162,7 @@ class DomainAnalyzer:
         if len(re.findall(r"\d", dl)) > 4:
             factors.append("Excessive digits")
 
-        sus_tlds = [".tk", ".ml", ".cf", ".ga", ".buzz", ".click", ".download",
-                    ".top", ".xyz", ".icu", ".cam", ".rest"]
-        for tld in sus_tlds:
+        for tld in Config.SUSPICIOUS_TLDS:
             if dl.endswith(tld):
                 factors.append(f"Suspicious TLD: {tld}")
 

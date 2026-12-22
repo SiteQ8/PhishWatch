@@ -42,7 +42,7 @@ class OpenSquatIntegration:
             return []
 
         if not self._available:
-            logger.warning("OpenSquat not found at %s, this source stays empty", self.opensquat_path)
+            logger.warning("openSquat not found at %s, its list stays empty", self.opensquat_path)
             return self._fallback_scan(kw_list)
 
         results: List[Dict] = []
@@ -59,22 +59,21 @@ class OpenSquatIntegration:
                 "python3", self.opensquat_path,
                 "-k", kf_path,
                 "-o", of_path,
-                "-t", "0",  # All confidence levels
-                "--type", "json",
+                "-t", "json",
             ]
 
             proc = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
 
             if proc.returncode == 0 and Path(of_path).exists():
                 with open(of_path) as f:
-                    raw = json.load(f)
-                    for entry in raw:
-                        results.append({
-                            "domain": entry.get("domain", ""),
-                            "keyword": entry.get("keyword", ""),
-                            "similarity": entry.get("similarity", 0),
-                            "source": "OpenSquat",
-                        })
+                    # one object for each keyword, with the names found for it
+                    for entry in json.load(f):
+                        for name in entry.get("domains", []):
+                            results.append({
+                                "domain": name["domain"] if isinstance(name, dict) else name,
+                                "keyword": entry.get("keyword", ""),
+                                "source": "openSquat",
+                            })
             else:
                 logger.error("OpenSquat failed: %s", proc.stderr[:500])
 

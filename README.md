@@ -45,9 +45,9 @@ phishwatch analyze siemens-modbus-firmware-update-portal.tk --json
 
 ```
   Domain:       siemens-modbus-firmware-update-portal.tk
-  Risk Score:   92/100
+  Risk Score:   100/100
   Threat Level: CRITICAL
-  Summary:      CRITICAL (92/100): siemens-modbus-firmware-update-portal.tk, brand imitated: siemens
+  Summary:      CRITICAL (100/100): siemens-modbus-firmware-update-portal.tk, brand imitated: siemens
 
   [ICS/OT Context]
   Category:     Industrial Protocol
@@ -64,24 +64,25 @@ The name is looked up once in DNS. Nothing else is sent to it.
 
 | Source | What it gives | Needs |
 |---|---|---|
-| CertStream | Every new certificate, as it reaches the public logs. A name is kept when it contains one of 64 watched words | A CertStream server, set in `CERTSTREAM_URL` |
+| CertStream | Every new certificate, as it reaches the public logs. A name is looked at when it contains one of 86 watched words, 22 of them industrial | A CertStream server, set in `CERTSTREAM_URL` |
 | openSquat | Newly registered names that match the same words, every 30 minutes | openSquat on the machine, set in `OPENSQUAT_PATH`. Without it this source stays empty |
 
 ## What goes into the score
 
-Nine parts add up to 100. An industrial name is then multiplied by 1.3 to 1.9. Critical starts at 90, high at 70, medium at 50, and the dashboard leaves out anything lower.
+Six parts add up to 100. Critical starts at 90, high at 70, medium at 50, and the dashboard leaves out anything lower.
 
-| Part | Weight | Where it comes from |
+| Part | Points | Where they come from |
 |---|---|---|
-| Likeness to a brand | 22 | How far the name is from the brand inside it, for 22 brands and 14 industrial vendors |
-| Words in the name | 15 | 28 words such as login, verify and account, many hyphens or digits, a very long name |
-| Ending of the name | 10 | 17 endings such as .tk, .top and .xyz |
-| Industrial target | 10 | 32 vendors, 19 protocols and 27 terms of industrial control and IoT, tied to MITRE ATT&CK for ICS |
-| Answer in DNS | 8 | A name that does not resolve yet gains two points |
-| Random letters | 7 | The entropy of the first part of the name |
-| Look-alike letters | 5 | 13 Cyrillic, Greek and Latin letters that pass for plain ones |
-| Age of the name | 15 | Not collected yet, so every name gets the same middle value |
-| Country | 8 | Not collected yet, the same middle value |
+| Brand in the name | 35 | One of 22 brands or 14 industrial vendors, also when look-alike letters spell it. An industrial word without a brand gives 14 |
+| Words in the name | 25 | 5 for each of 28 words such as login, verify and account, and 3 for many hyphens, for many digits and for a very long name |
+| Ending of the name | 15 | 17 endings such as .tk, .top and .xyz |
+| Look-alike letters | 15 | 13 Cyrillic, Greek and Latin letters that pass for plain ones |
+| Random letters | 5 | The entropy of the first part of the name |
+| No answer in DNS | 5 | The name does not resolve yet |
+
+An industrial name is one that holds any of 32 vendors, 19 protocols and 27 terms of industrial control and IoT, tied to MITRE ATT&CK for ICS. Its points are multiplied by 1.3 to 1.9, up to 100, because the damage behind it is greater.
+
+The scale changed in 2.1.0. Scores from an earlier version cannot be compared with it, see the [changelog](CHANGELOG.md).
 
 After a change to the scoring, `python scripts/sample.py` works out the sample page again.
 
@@ -110,13 +111,18 @@ curl -X POST http://localhost:5000/api/v2/analyze \
 | `CERTSTREAM_URL` | `wss://certstream.calidog.io/` | The CertStream server to listen to |
 | `OPENSQUAT_PATH` | `/opt/opensquat/opensquat.py` | Where openSquat is installed |
 | `OPENSQUAT_SCAN_INTERVAL` | `1800` | Seconds between two openSquat scans |
-| `MEDIUM_THRESHOLD` | `50` | Lowest score that is kept |
+| `CRITICAL_THRESHOLD` | `90` | Lowest score that counts as critical |
+| `HIGH_THRESHOLD` | `70` | Lowest score that counts as high |
+| `MEDIUM_THRESHOLD` | `50` | Lowest score that counts as medium. Anything lower is not kept |
 | `MAX_DETECTIONS` | `5000` | How many detections are held |
+| `LOG_LEVEL` | `INFO` | How much the server writes to its log: `DEBUG`, `INFO`, `WARNING` or `ERROR` |
+
+With Docker, copy `.env.example` to `.env` and change the values there.
 
 ## Limits
 
 - A swapped letter such as g00gle is not caught, because a name is only compared with a brand it carries in full.
-- Look-alike letters are found in a name written in Unicode. A name in its `xn--` form is not decoded.
+- Only the .com of a brand counts as its own. The other names a brand owns are scored like any other name.
 - Detections stay in memory and are gone after a restart. Export them first.
 - The dashboard has no sign in and listens on every address of the machine. Keep it on a network you trust, or behind a proxy that asks for a sign in.
 - A score is a hint for an analyst. It is not proof that a site is fraudulent.

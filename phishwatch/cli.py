@@ -6,7 +6,6 @@ Command-line interface for the PhishWatch platform.
 
 import argparse
 import json
-import logging
 import sys
 
 from phishwatch import __version__
@@ -39,14 +38,13 @@ def main():
     args = parser.parse_args()
 
     if args.command == "serve":
-        from phishwatch.app import PhishWatch as PW
-        pw = PW()
-        pw.run(host=args.host, port=args.port, debug=args.debug)
+        from phishwatch.app import PhishWatch
+        PhishWatch().run(host=args.host, port=args.port, debug=args.debug)
 
     elif args.command == "analyze":
         from phishwatch.core.domain_analyzer import DomainAnalyzer
-        from phishwatch.core.threat_classifier import ThreatClassifier
         from phishwatch.core.ics_iot_detector import ICSIoTDetector
+        from phishwatch.core.threat_classifier import ThreatClassifier
 
         analyzer = DomainAnalyzer()
         classifier = ThreatClassifier()
@@ -69,14 +67,14 @@ def main():
             print(f"  Summary:      {report['summary']}")
             if report.get("ics_context"):
                 ctx = report["ics_context"]
-                print(f"\n  [ICS/OT Context]")
+                print("\n  [ICS/OT Context]")
                 print(f"  Category:     {ctx.get('category', 'N/A')}")
                 print(f"  Sector:       {ctx.get('sector', 'N/A')}")
                 print(f"  Vendors:      {', '.join(ctx.get('vendors', [])) or 'None'}")
                 print(f"  Protocols:    {', '.join(ctx.get('protocols', [])) or 'None'}")
                 print(f"  MITRE ICS:    {', '.join(ctx.get('mitre_techniques', [])) or 'None'}")
                 print(f"  Confidence:   {ctx.get('confidence', 0):.0%}")
-            print(f"\n  Recommendations:")
+            print("\n  Recommendations:")
             for r in report.get("recommendations", []):
                 print(f"    - {r}")
             print(f"{'='*60}\n")

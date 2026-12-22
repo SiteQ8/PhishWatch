@@ -53,24 +53,13 @@ def build():
         analysis = analyzer.analyze(domain)
         ics = detector.analyze(domain)
         score = classifier.calculate_risk(domain, analysis, ics)
-        parts = {
-            "similarity": classifier._score_similarity(analysis),
-            "registration": classifier._score_registration(analysis),
-            "patterns": classifier._score_patterns(analysis),
-            "tld": classifier._score_tld(domain),
-            "ics_targeting": 80.0 if ics.is_ics_targeted else 0.0,
-            "dns": classifier._score_dns(analysis),
-            "geo": classifier._score_geo(analysis),
-            "entropy": classifier._score_entropy(analysis),
-            "homograph": classifier._score_homograph(analysis),
-        }
         rows.append({
             "domain": domain,
             "source": source,
             "score": score,
             "level": classifier.classify(score).lower(),
             "target": analysis["similarity"]["target"],
-            "parts": {k: round(v * classifier.WEIGHTS[k], 1) for k, v in parts.items()},
+            "parts": {k: round(v, 2) for k, v in classifier.parts(domain, analysis, ics).items()},
             "multiplier": ics.risk_multiplier,
             "found": [f.replace("Suspicious keyword: ", "").replace("Suspicious TLD: ", "") for f in analysis["risk_factors"]],
             "industrial": {

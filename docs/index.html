@@ -84,7 +84,7 @@ table { width: 100%; border-collapse: collapse; }
 .pick b { display: block; font: 600 .9375rem/1.45 var(--mono); overflow-wrap: anywhere; }
 .pick span { color: var(--soft); font-size: .875rem; }
 .names .score { width: 190px; white-space: nowrap; }
-.meter { display: grid; grid-template-columns: 2.2em 1fr; align-items: center; gap: 10px; }
+.meter { display: grid; grid-template-columns: 2.6em 1fr; align-items: center; gap: 10px; }
 .meter b { font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 .track { display: block; height: 6px; border-radius: 3px; background: color-mix(in srgb, var(--edge) 55%, transparent); overflow: hidden; }
 .track i { display: block; height: 100%; border-radius: inherit; background: var(--c); transform: scaleX(var(--w)); transform-origin: left; }
@@ -93,7 +93,7 @@ table { width: 100%; border-collapse: collapse; }
 .medium { --c: var(--medium); }
 .none { padding: 28px 24px; color: var(--soft); }
 
-.why { min-height: 748px; padding: 24px; border-left: 1px solid var(--line); background: var(--raised); }
+.why { min-height: 664px; padding: 24px; border-left: 1px solid var(--line); background: var(--raised); }
 .why .big { display: flex; align-items: baseline; gap: 12px; }
 .why .big b { font-weight: 600; font-size: 3.25rem; line-height: 1; color: var(--c); }
 .why h2 { margin: 12px 0 20px; font: 600 1rem/1.5 var(--mono); overflow-wrap: anywhere; }
@@ -115,7 +115,6 @@ table { width: 100%; border-collapse: collapse; }
 .weights td { padding: 14px 24px 14px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
 .weights td:first-child { width: 14em; font-weight: 600; }
 .weights td:nth-child(2) { width: 6em; font-variant-numeric: tabular-nums; }
-.weights .off td { color: var(--soft); }
 .runs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; margin-top: 24px; }
 .runs h3 { margin-bottom: 10px; font-size: 1.0625rem; }
 .runs p { margin-top: 10px; color: var(--soft); }
@@ -215,19 +214,16 @@ code { font-family: var(--mono); font-size: .94em; }
 
     <section class="part" id="score">
       <h2>What goes into the score</h2>
-      <p class="lead">Nine parts add up to 100. An industrial name is then multiplied by 1.3 to 1.9, because the damage behind it is greater. Critical starts at 90, high at 70 and medium at 50, and the dashboard leaves out anything lower.</p>
+      <p class="lead">Six parts add up to 100. An industrial name is then multiplied by 1.3 to 1.9, because the damage behind it is greater, and stops at 100. Critical starts at 90, high at 70 and medium at 50, and the dashboard leaves out anything lower.</p>
       <table class="weights">
-        <thead><tr><th scope="col">Part</th><th scope="col">Weight</th><th scope="col">Where it comes from</th></tr></thead>
+        <thead><tr><th scope="col">Part</th><th scope="col">Points</th><th scope="col">Where they come from</th></tr></thead>
         <tbody>
-          <tr><td>Likeness to a brand</td><td>22</td><td>How far the name is from the brand inside it, for 22 brands and 14 industrial vendors</td></tr>
-          <tr><td>Words in the name</td><td>15</td><td>login, verify, account and 25 more, many hyphens or digits, a very long name</td></tr>
-          <tr><td>Ending of the name</td><td>10</td><td>17 endings that phishing names favour, such as .tk, .top and .xyz</td></tr>
-          <tr><td>Industrial target</td><td>10</td><td>32 vendors, 19 protocols and 27 terms of industrial control and IoT, tied to ATT&amp;CK for ICS</td></tr>
-          <tr><td>Answer in DNS</td><td>8</td><td>A name that does not resolve yet gains two points</td></tr>
-          <tr><td>Random letters</td><td>7</td><td>The entropy of the first part of the name</td></tr>
-          <tr><td>Look-alike letters</td><td>5</td><td>13 Cyrillic, Greek and Latin letters that pass for plain ones</td></tr>
-          <tr class="off"><td>Age of the name</td><td>15</td><td>Not collected yet, so every name gets the same middle value</td></tr>
-          <tr class="off"><td>Country</td><td>8</td><td>Not collected yet, the same middle value</td></tr>
+          <tr><td>Brand in the name</td><td>35</td><td>One of 22 brands or 14 industrial vendors, also when look-alike letters spell it. An industrial word without a brand gives 14 points</td></tr>
+          <tr><td>Words in the name</td><td>25</td><td>5 points for each of 28 words such as login, verify and account, and 3 for many hyphens, for many digits and for a very long name</td></tr>
+          <tr><td>Ending of the name</td><td>15</td><td>17 endings that phishing names favour, such as .tk, .top and .xyz</td></tr>
+          <tr><td>Look-alike letters</td><td>15</td><td>13 Cyrillic, Greek and Latin letters that pass for plain ones</td></tr>
+          <tr><td>Random letters</td><td>5</td><td>The entropy of the first part of the name</td></tr>
+          <tr><td>No answer in DNS</td><td>5</td><td>The name does not resolve yet</td></tr>
         </tbody>
       </table>
     </section>
@@ -257,6 +253,7 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
       <ul class="limits">
         <li>A swapped letter such as g00gle is not caught, because a name is only compared with a brand it carries in full.</li>
         <li>Detections stay in memory, 5,000 at most, and are gone after a restart. Export them to CSV or JSON first.</li>
+        <li>Only the .com of a brand counts as its own. The other names a brand owns are scored like any other name.</li>
         <li>The dashboard has no sign in, so keep it on a network you trust or behind a proxy that asks for one.</li>
       </ul>
     </section>
@@ -270,27 +267,27 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
   </div>
 </footer>
 
-<script type="application/json" id="sample">{"weights":{"similarity": 0.22, "registration": 0.15, "patterns": 0.15, "dns": 0.08, "geo": 0.08, "tld": 0.1, "entropy": 0.07, "homograph": 0.05, "ics_targeting": 0.1},"names":[
-{"domain":"siemens-modbus-firmware-update-portal.tk","source":"CertStream","score":92,"level":"critical","target":"siemens","parts":{"similarity":20.9,"registration":4.5,"patterns":13.5,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.5,"found":["update","firmware","portal","Excessive hyphens",".tk"],"industrial":{"category":"Industrial Protocol","sector":"Energy / Manufacturing","words":["siemens","modbus","firmware-update"],"techniques":["T0817","T0869"]}},
-{"domain":"schneider-electric-firmware-update-login.top","source":"CertStream","score":80,"level":"high","target":"schneider","parts":{"similarity":20.9,"registration":4.5,"patterns":13.5,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["login","update","firmware","Excessive hyphens",".top"],"industrial":{"category":"ICS Vendor","sector":"Energy / Building Automation","words":["schneider","schneider-electric","firmware-update"],"techniques":["T0817"]}},
-{"domain":"honeywell-triconex-license-activation-login.xyz","source":"openSquat","score":80,"level":"high","target":"honeywell","parts":{"similarity":20.9,"registration":4.5,"patterns":13.5,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["login","license","activation","Excessive hyphens",".xyz"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Building","words":["honeywell","triconex"],"techniques":["T0817"]}},
-{"domain":"abb-substation-remote-access-portal.click","source":"CertStream","score":76,"level":"high","target":"abb","parts":{"similarity":20.9,"registration":4.5,"patterns":10.5,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["portal","remote-access","Excessive hyphens",".click"],"industrial":{"category":"ICS Vendor","sector":"Energy / Utilities","words":["abb","substation"],"techniques":["T0817"]}},
-{"domain":"yokogawa-centum-vpn-gateway.top","source":"CertStream","score":74,"level":"high","target":"yokogawa","parts":{"similarity":20.9,"registration":4.5,"patterns":8.7,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["vpn","gateway",".top"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Chemical","words":["yokogawa","centum"],"techniques":["T0817"]}},
-{"domain":"rockwell-factorytalk-license-portal.xyz","source":"CertStream","score":74,"level":"high","target":"rockwell","parts":{"similarity":20.9,"registration":4.5,"patterns":8.7,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["license","portal",".xyz"],"industrial":{"category":"ICS Vendor","sector":"Manufacturing","words":["rockwell","factorytalk"],"techniques":["T0817"]}},
-{"domain":"omron-plc-firmware-patch.buzz","source":"openSquat","score":74,"level":"high","target":"omron","parts":{"similarity":20.9,"registration":4.5,"patterns":8.7,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["firmware","patch",".buzz"],"industrial":{"category":"PLC/RTU","sector":"Manufacturing / Automotive","words":["omron","plc"],"techniques":["T0817"]}},
-{"domain":"emerson-deltav-support-login.icu","source":"CertStream","score":74,"level":"high","target":"emerson","parts":{"similarity":20.9,"registration":4.5,"patterns":8.7,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["login","support",".icu"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Chemical","words":["emerson","deltav"],"techniques":["T0817"]}},
-{"domain":"paypal-secure-login-verify-account.tk","source":"CertStream","score":55,"level":"medium","target":"paypal","parts":{"similarity":20.9,"registration":4.5,"patterns":15.0,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["login","verify","account","secure","Excessive hyphens",".tk"],"industrial":null},
-{"domain":"microsoft-account-verify-password-reset.xyz","source":"CertStream","score":55,"level":"medium","target":"microsoft","parts":{"similarity":20.9,"registration":4.5,"patterns":15.0,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["verify","account","password","reset","Excessive hyphens",".xyz"],"industrial":null},
-{"domain":"okta-login-auth-reset-password.ga","source":"openSquat","score":55,"level":"medium","target":"okta","parts":{"similarity":20.9,"registration":4.5,"patterns":15.0,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["login","auth","password","reset","Excessive hyphens",".ga"],"industrial":null},
-{"domain":"apple-support-account-verify-update.click","source":"CertStream","score":55,"level":"medium","target":"apple","parts":{"similarity":20.9,"registration":4.5,"patterns":15.0,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["verify","account","update","support","Excessive hyphens",".click"],"industrial":null},
-{"domain":"whatsapp-verify-login-update.xyz","source":"CertStream","score":53,"level":"medium","target":"whatsapp","parts":{"similarity":20.9,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":4.2,"homograph":0.0},"multiplier":1.0,"found":["login","verify","update",".xyz"],"industrial":null},
-{"domain":"mqtt-gateway-firmware-update.top","source":"CertStream","score":53,"level":"medium","target":"","parts":{"similarity":2.2,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["update","firmware","gateway",".top"],"industrial":{"category":"IoT/IIoT","sector":"Unknown","words":["mqtt","firmware-update"],"techniques":[]}},
-{"domain":"amazon-account-suspend-verify.top","source":"openSquat","score":53,"level":"medium","target":"amazon","parts":{"similarity":20.9,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":4.2,"homograph":0.0},"multiplier":1.0,"found":["verify","account","suspend",".top"],"industrial":null},
-{"domain":"scada-hmi-remote-access-login.xyz","source":"CertStream","score":52,"level":"medium","target":"","parts":{"similarity":2.2,"registration":4.5,"patterns":10.5,"tld":8.5,"ics_targeting":8.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.3,"found":["login","remote-access","Excessive hyphens",".xyz"],"industrial":{"category":"SCADA/HMI","sector":"Unknown","words":["scada","hmi"],"techniques":[]}},
-{"domain":"linkedin-login-verify-account.rest","source":"CertStream","score":52,"level":"medium","target":"linkedin","parts":{"similarity":20.9,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["login","verify","account",".rest"],"industrial":null},
-{"domain":"github-account-verify-login.icu","source":"CertStream","score":52,"level":"medium","target":"github","parts":{"similarity":20.9,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["login","verify","account",".icu"],"industrial":null},
-{"domain":"salesforce-login-auth-verify.click","source":"openSquat","score":52,"level":"medium","target":"salesforce","parts":{"similarity":20.9,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":2.5,"homograph":0.0},"multiplier":1.0,"found":["login","verify","auth",".click"],"industrial":null},
-{"domain":"google-account-login-alert.top","source":"CertStream","score":50,"level":"medium","target":"google","parts":{"similarity":20.9,"registration":4.5,"patterns":11.7,"tld":8.5,"ics_targeting":0.0,"dns":2.0,"geo":2.0,"entropy":0.7,"homograph":0.0},"multiplier":1.0,"found":["login","account","alert",".top"],"industrial":null}
+<script type="application/json" id="sample">{"weights":{"similarity": 35, "patterns": 25, "tld": 15, "homograph": 15, "entropy": 5, "dns": 5},"names":[
+{"domain":"siemens-modbus-firmware-update-portal.tk","source":"CertStream","score":100,"level":"critical","target":"siemens","parts":{"similarity":35.0,"patterns":18.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.5,"found":["update","firmware","portal","Excessive hyphens",".tk"],"industrial":{"category":"Industrial Protocol","sector":"Energy / Manufacturing","words":["siemens","modbus","firmware-update"],"techniques":["T0817","T0869"]}},
+{"domain":"schneider-electric-firmware-update-login.top","source":"CertStream","score":97,"level":"critical","target":"schneider","parts":{"similarity":35.0,"patterns":18.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","update","firmware","Excessive hyphens",".top"],"industrial":{"category":"ICS Vendor","sector":"Energy / Building Automation","words":["schneider","schneider-electric","firmware-update"],"techniques":["T0817"]}},
+{"domain":"honeywell-triconex-license-activation-login.xyz","source":"openSquat","score":97,"level":"critical","target":"honeywell","parts":{"similarity":35.0,"patterns":18.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","license","activation","Excessive hyphens",".xyz"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Building","words":["honeywell","triconex"],"techniques":["T0817"]}},
+{"domain":"abb-substation-remote-access-portal.click","source":"CertStream","score":91,"level":"critical","target":"abb","parts":{"similarity":35.0,"patterns":13.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["portal","remote-access","Excessive hyphens",".click"],"industrial":{"category":"ICS Vendor","sector":"Energy / Utilities","words":["abb","substation"],"techniques":["T0817"]}},
+{"domain":"yokogawa-centum-vpn-gateway.top","source":"CertStream","score":87,"level":"high","target":"yokogawa","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["vpn","gateway",".top"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Chemical","words":["yokogawa","centum"],"techniques":["T0817"]}},
+{"domain":"rockwell-factorytalk-license-portal.xyz","source":"CertStream","score":87,"level":"high","target":"rockwell","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["license","portal",".xyz"],"industrial":{"category":"ICS Vendor","sector":"Manufacturing","words":["rockwell","factorytalk"],"techniques":["T0817"]}},
+{"domain":"omron-plc-firmware-patch.buzz","source":"openSquat","score":87,"level":"high","target":"omron","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["firmware","patch",".buzz"],"industrial":{"category":"PLC/RTU","sector":"Manufacturing / Automotive","words":["omron","plc"],"techniques":["T0817"]}},
+{"domain":"emerson-deltav-support-login.icu","source":"CertStream","score":87,"level":"high","target":"emerson","parts":{"similarity":35.0,"patterns":10.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","support",".icu"],"industrial":{"category":"ICS Vendor","sector":"Oil & Gas / Chemical","words":["emerson","deltav"],"techniques":["T0817"]}},
+{"domain":"paypal-secure-login-verify-account.tk","source":"CertStream","score":80,"level":"high","target":"paypal","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","account","secure","Excessive hyphens",".tk"],"industrial":null},
+{"domain":"microsoft-account-verify-password-reset.xyz","source":"CertStream","score":80,"level":"high","target":"microsoft","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["verify","account","password","reset","Excessive hyphens",".xyz"],"industrial":null},
+{"domain":"okta-login-auth-reset-password.ga","source":"openSquat","score":80,"level":"high","target":"okta","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","auth","password","reset","Excessive hyphens",".ga"],"industrial":null},
+{"domain":"apple-support-account-verify-update.click","source":"CertStream","score":80,"level":"high","target":"apple","parts":{"similarity":35.0,"patterns":23.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["verify","account","update","support","Excessive hyphens",".click"],"industrial":null},
+{"domain":"whatsapp-verify-login-update.xyz","source":"CertStream","score":73,"level":"high","target":"whatsapp","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":3.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","update",".xyz"],"industrial":null},
+{"domain":"amazon-account-suspend-verify.top","source":"openSquat","score":73,"level":"high","target":"amazon","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":3.0,"dns":5.0},"multiplier":1.0,"found":["verify","account","suspend",".top"],"industrial":null},
+{"domain":"linkedin-login-verify-account.rest","source":"CertStream","score":72,"level":"high","target":"linkedin","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","account",".rest"],"industrial":null},
+{"domain":"github-account-verify-login.icu","source":"CertStream","score":72,"level":"high","target":"github","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","account",".icu"],"industrial":null},
+{"domain":"salesforce-login-auth-verify.click","source":"openSquat","score":72,"level":"high","target":"salesforce","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.0,"found":["login","verify","auth",".click"],"industrial":null},
+{"domain":"google-account-login-alert.top","source":"CertStream","score":70,"level":"high","target":"google","parts":{"similarity":35.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":0.0,"dns":5.0},"multiplier":1.0,"found":["login","account","alert",".top"],"industrial":null},
+{"domain":"mqtt-gateway-firmware-update.top","source":"CertStream","score":66,"level":"medium","target":"","parts":{"similarity":14.0,"patterns":15.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["update","firmware","gateway",".top"],"industrial":{"category":"IoT/IIoT","sector":"Unknown","words":["mqtt","firmware-update"],"techniques":[]}},
+{"domain":"scada-hmi-remote-access-login.xyz","source":"CertStream","score":63,"level":"medium","target":"","parts":{"similarity":14.0,"patterns":13.0,"tld":15.0,"homograph":0.0,"entropy":2.0,"dns":5.0},"multiplier":1.3,"found":["login","remote-access","Excessive hyphens",".xyz"],"industrial":{"category":"SCADA/HMI","sector":"Unknown","words":["scada","hmi"],"techniques":[]}}
 ]}</script>
 <script>
 (function () {
@@ -298,8 +295,8 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
   var data = JSON.parse(document.getElementById('sample').textContent).names;
   var $ = function (id) { return document.getElementById(id); };
   var labels = {
-    similarity: 'Likeness to a brand', patterns: 'Words in the name', tld: 'Ending of the name', ics_targeting: 'Industrial target',
-    registration: 'Age of the name', entropy: 'Random letters', dns: 'Answer in DNS', geo: 'Country', homograph: 'Look-alike letters'
+    similarity: 'Brand in the name', patterns: 'Words in the name', tld: 'Ending of the name',
+    homograph: 'Look-alike letters', entropy: 'Random letters', dns: 'No answer in DNS'
   };
   var words = { critical: 'Critical', high: 'High', medium: 'Medium' };
   var chosen = data[0].domain;
@@ -369,15 +366,15 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
     Object.keys(labels).map(function (k) { return [k, d.parts[k]]; }).sort(function (a, b) { return b[1] - a[1]; }).forEach(function (p) {
       var li = el('li', p[1] ? '' : 'zero');
       li.appendChild(el('span', '', labels[p[0]]));
-      li.appendChild(track(p[1] / 22));
-      li.appendChild(el('span', 'n', p[1].toFixed(1)));
+      li.appendChild(track(p[1] / 35));
+      li.appendChild(el('span', 'n', String(p[1])));
       ul.appendChild(li);
       sum += p[1];
     });
     box.appendChild(ul);
     box.appendChild(el('p', 'sum', d.multiplier > 1
-      ? sum.toFixed(1) + ' points, times ' + d.multiplier.toFixed(1) + ' for an industrial target, gives ' + d.score + '.'
-      : sum.toFixed(1) + ' points, rounded down to ' + d.score + '.'));
+      ? sum + ' points, times ' + d.multiplier.toFixed(1) + ' for an industrial target, gives ' + (sum * d.multiplier > 100 ? 'more than 100, where the score stops.' : d.score + '.')
+      : sum + ' points in all.'));
     var more = el('dl', 'more');
     var add = function (t, v) { var x = el('div'); x.appendChild(el('dt', '', t)); x.appendChild(el('dd', '', v)); more.appendChild(x); };
     add('Found in the name', d.found.join(', ').replace('Excessive hyphens', 'many hyphens'));
@@ -418,7 +415,7 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
       <div class="sq-step" data-at="#filters" hidden><h2><span data-l="ar" lang="ar" dir="rtl">البحث والتصفية</span><span data-l="en" lang="en" dir="ltr">Search and filter</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ابحث بجزء من الاسم أو اختر مستوى الخطورة ومصدر الاسم.</span><span data-l="en" lang="en" dir="ltr">Look for part of a name, or keep one level of risk or one source.</span></p></div>
       <div class="sq-step" data-at="#names" hidden><h2><span data-l="ar" lang="ar" dir="rtl">الأسماء</span><span data-l="en" lang="en" dir="ltr">The names</span></h2><p><span data-l="ar" lang="ar" dir="rtl">اختر اسما لترى سبب درجته.</span><span data-l="en" lang="en" dir="ltr">Choose a name to see why it scored what it did.</span></p></div>
       <div class="sq-step" data-at="#why" hidden><h2><span data-l="ar" lang="ar" dir="rtl">سبب الدرجة</span><span data-l="en" lang="en" dir="ltr">Where the score comes from</span></h2><p><span data-l="ar" lang="ar" dir="rtl">نصيب كل جزء من الدرجة، ثم الكلمات التي وجدت في الاسم.</span><span data-l="en" lang="en" dir="ltr">What each part added, then the words that were found in the name.</span></p></div>
-      <div class="sq-step" data-at="#score table" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أجزاء الدرجة وأوزانها</span><span data-l="en" lang="en" dir="ltr">The parts and their weights</span></h2><p><span data-l="ar" lang="ar" dir="rtl">تسعة أجزاء مجموعها 100، وفيها جزءان لا تجمع الأداة بياناتهما بعد.</span><span data-l="en" lang="en" dir="ltr">Nine parts that add up to 100. Two of them have no data behind them yet, and the table says which.</span></p></div>
+      <div class="sq-step" data-at="#score table" hidden><h2><span data-l="ar" lang="ar" dir="rtl">أجزاء الدرجة وأوزانها</span><span data-l="en" lang="en" dir="ltr">The parts and their weights</span></h2><p><span data-l="ar" lang="ar" dir="rtl">ستة أجزاء مجموعها 100، وأمام كل جزء ما تنظر إليه الأداة.</span><span data-l="en" lang="en" dir="ltr">Six parts that add up to 100, and what the tool looks at for each.</span></p></div>
       <div class="sq-step" data-at="#run" hidden><h2><span data-l="ar" lang="ar" dir="rtl">التشغيل</span><span data-l="en" lang="en" dir="ltr">Run it</span></h2><p><span data-l="ar" lang="ar" dir="rtl">شغل لوحة المتابعة على جهازك، أو افحص اسما واحدا من سطر الأوامر.</span><span data-l="en" lang="en" dir="ltr">Start the dashboard on your own machine, or check one name on the command line.</span></p></div>
     </div>
     <div class="sq-go">

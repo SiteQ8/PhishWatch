@@ -5,7 +5,7 @@ ARG UID=10001
 ARG GID=10001
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential curl ca-certificates git whois dnsutils \
+    build-essential curl ca-certificates git dnsutils \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app

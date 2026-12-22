@@ -8,12 +8,11 @@ services:
       - "5000:5000"
     environment:
       - SECRET_KEY=${SECRET_KEY:-change-me}
-      - LOG_LEVEL=INFO
-      - CERTSTREAM_URL=wss://certstream.calidog.io/
-      - OPENSQUAT_SCAN_INTERVAL=1800
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - CERTSTREAM_URL=${CERTSTREAM_URL:-wss://certstream.calidog.io/}
+      - OPENSQUAT_SCAN_INTERVAL=${OPENSQUAT_SCAN_INTERVAL:-1800}
+      - CRITICAL_THRESHOLD=${CRITICAL_THRESHOLD:-90}
+      - HIGH_THRESHOLD=${HIGH_THRESHOLD:-70}
+      - MEDIUM_THRESHOLD=${MEDIUM_THRESHOLD:-50}
+      - MAX_DETECTIONS=${MAX_DETECTIONS:-5000}
     restart: unless-stopped
-    volumes:
-      - phishwatch-data:/app/data
-
-volumes:
-  phishwatch-data:
