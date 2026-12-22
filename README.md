@@ -147,7 +147,7 @@ The names on the sample page are made up, and the brands in them only serve as e
 
 PhishWatch is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When the logs show a wording nobody had seen before, its words go into the tool, the scores are worked out again and the new example replaces the old one in the chapter. It adds:
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). Every new wording that shows up in the logs has its words added to the tool, and gives the book a fresh example of a phishing name. It adds:
 
 - How a phishing name is worded, and what gives it away (chapter 2, Threat Actors and Landmark Incidents)
 - Names that imitate the vendors of control systems in power and oil (chapter 14, Critical Infrastructure and Operational Technology)
@@ -163,13 +163,13 @@ The [About page](https://siteq8.github.io/PhishWatch/about/) shows where each of
 
 <a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
-أداة تتابع سجلات الشهادات لحظة بلحظة، فتلتقط أسماء المواقع التي تحمل اسم علامة تحميها وتعطي كل اسم درجة خطورة من 0 إلى 100.
+أداة تتابع سجلات الشهادات لحظة بلحظة، فتلتقط أسماء المواقع التي تحمل اسم علامة تجارية تحميها وتعطي كل اسم درجة خطورة من 0 إلى 100.
 
 أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
 تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
 
-حين تظهر في السجلات صياغة لم تكن معروفة تضاف كلماتها إلى الأداة وتحسب الدرجات من جديد، ثم يحل المثال الجديد محل القديم في الفصل.
+كل صياغة جديدة تظهر في السجلات تضاف كلماتها إلى الأداة، فيجد الكتاب فيها مثالا حديثا على أسماء التصيد.
 
 - كيف يصاغ اسم الموقع المزيف وما الذي يفضحه (الفصل 2، التهديدات والمهاجمون)
 - أسماء تنتحل موردي أنظمة التحكم في منشآت الكهرباء والنفط (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
