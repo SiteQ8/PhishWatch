@@ -17,7 +17,7 @@ class Config:
     # App metadata
     APP_NAME = "PhishWatch"
     APP_VERSION = "2.0.0"
-    APP_DESCRIPTION = "Real-time Phishing Detection Platform"
+    APP_DESCRIPTION = "Finds look-alike names in the certificate logs"
 
     # CertStream
     CERTSTREAM_URL = os.environ.get("CERTSTREAM_URL", "wss://certstream.calidog.io/")

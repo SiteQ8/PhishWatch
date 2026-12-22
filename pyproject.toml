@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "phishwatch"
 version = "2.0.0"
-description = "Real-time Phishing Detection Platform — Monitor, detect, and analyze phishing domains with CertStream, OpenSquat, brand impersonation detection, typosquatting analysis, and risk scoring"
+description = "Finds look-alike names in the public certificate logs and gives each one a risk score"
 readme = "README.md"
 license = {text = "MIT"}
 requires-python = ">=3.9"

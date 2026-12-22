@@ -152,7 +152,7 @@ class DomainAnalyzer:
 
         entropy = self._shannon_entropy(dl.split(".")[0])
         if entropy > 4.2:
-            factors.append(f"High entropy ({entropy:.2f}) — possible DGA")
+            factors.append(f"High entropy ({entropy:.2f}), possibly made by a program (DGA)")
 
         return factors
 

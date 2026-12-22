@@ -15,7 +15,7 @@ from phishwatch import __version__
 def main():
     parser = argparse.ArgumentParser(
         prog="phishwatch",
-        description="PhishWatch — Real-time Phishing Detection Platform",
+        description="PhishWatch: finds look-alike names in the certificate logs and scores them",
     )
     parser.add_argument("-V", "--version", action="version", version=f"PhishWatch {__version__}")
 
@@ -61,7 +61,7 @@ def main():
             print(json.dumps(report, indent=2))
         else:
             print(f"\n{'='*60}")
-            print(f"  PhishWatch Domain Analysis")
+            print("  PhishWatch")
             print(f"{'='*60}")
             print(f"  Domain:       {args.domain}")
             print(f"  Risk Score:   {score}/100")
@@ -78,7 +78,7 @@ def main():
                 print(f"  Confidence:   {ctx.get('confidence', 0):.0%}")
             print(f"\n  Recommendations:")
             for r in report.get("recommendations", []):
-                print(f"    • {r}")
+                print(f"    - {r}")
             print(f"{'='*60}\n")
 
     elif args.command == "scan":

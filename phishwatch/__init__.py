@@ -1,6 +1,5 @@
 """
-PhishWatch: Real-time Phishing Detection Platform
-Monitor, detect, and analyze phishing domains as they appear.
+PhishWatch: finds look-alike names in the public certificate logs and scores them.
 
 Author: Ali AlEnezi (SiteQ8)
 License: MIT

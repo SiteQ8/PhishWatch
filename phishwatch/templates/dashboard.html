@@ -3,24 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PhishWatch — Real-time Phishing Detection</title>
+    <title>PhishWatch</title>
+    <link rel="icon" type="image/svg+xml" href="/static/mark.svg">
     <link rel="stylesheet" href="/static/css/dashboard.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 </head>
 <body>
     <div class="app">
         <!-- Sidebar -->
         <aside class="sidebar">
             <div class="sidebar__logo">
-                <div class="logo-icon">
-                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                        <path d="M9 12l2 2 4-4" stroke-linecap="round"/>
-                    </svg>
-                </div>
+                <img src="/static/mark.svg" width="40" height="40" alt="">
                 <div>
                     <h1>PhishWatch</h1>
                     <span class="version">v{{ version }}</span>
@@ -38,11 +32,11 @@
                 </a>
                 <a href="#" class="nav-item" data-view="threats">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    Threat Intel
+                    Highest risk
                 </a>
                 <a href="#" class="nav-item" data-view="analyze">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    Analyze
+                    Check a name
                 </a>
             </nav>
 
@@ -51,7 +45,7 @@
                     <span class="status-dot" id="statusDot"></span>
                     <span id="statusLabel">Offline</span>
                 </div>
-                <button class="btn-monitor" id="toggleMonitor">Start Monitoring</button>
+                <button class="btn-monitor" id="toggleMonitor">Start monitoring</button>
             </div>
 
             <div class="sidebar__footer">
@@ -70,7 +64,7 @@
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                         Export
                     </button>
-                    <button class="btn btn--ghost" id="btnRefresh" title="Refresh">
+                    <button class="btn btn--ghost" id="btnRefresh" title="Refresh" aria-label="Refresh">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
                     </button>
                 </div>
@@ -78,70 +72,43 @@
 
             <!-- Dashboard View -->
             <section class="view active" id="view-dashboard">
-                <div class="stats-row">
-                    <div class="stat-card">
-                        <div class="stat-card__icon bg-blue"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
-                        <div class="stat-card__data">
-                            <span class="stat-value" id="sTotalDetections">0</span>
-                            <span class="stat-label">Total Detections</span>
-                        </div>
-                    </div>
-                    <div class="stat-card stat-card--critical">
-                        <div class="stat-card__icon bg-red"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-                        <div class="stat-card__data">
-                            <span class="stat-value" id="sCritical">0</span>
-                            <span class="stat-label">Critical Alerts</span>
-                        </div>
-                    </div>
-                    <div class="stat-card stat-card--high">
-                        <div class="stat-card__icon bg-orange"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-                        <div class="stat-card__data">
-                            <span class="stat-value" id="sHigh">0</span>
-                            <span class="stat-label">High Risk</span>
-                        </div>
-                    </div>
-                    <div class="stat-card">
-                        <div class="stat-card__icon bg-teal"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
-                        <div class="stat-card__data">
-                            <span class="stat-value" id="sAvgRisk">0</span>
-                            <span class="stat-label">Avg Risk Score</span>
-                        </div>
-                    </div>
-                </div>
+                <dl class="figures">
+                    <div><dt>Detections</dt><dd id="sTotalDetections">0</dd></div>
+                    <div><dt>Critical</dt><dd id="sCritical">0</dd></div>
+                    <div><dt>High</dt><dd id="sHigh">0</dd></div>
+                    <div><dt>Mean score</dt><dd id="sAvgRisk">0</dd></div>
+                </dl>
 
                 <div class="grid-2col">
                     <div class="card">
                         <div class="card__header">
-                            <h3>Live Detection Feed</h3>
+                            <h3>Latest names</h3>
                             <div class="filter-row">
-                                <select id="filterRisk" class="select-sm">
-                                    <option value="all">All Risks</option>
+                                <select id="filterRisk" class="select-sm" aria-label="Risk">
+                                    <option value="all">All risks</option>
                                     <option value="critical">Critical</option>
                                     <option value="high">High</option>
                                     <option value="medium">Medium</option>
                                 </select>
-                                <select id="filterSource" class="select-sm">
-                                    <option value="all">All Sources</option>
+                                <select id="filterSource" class="select-sm" aria-label="Source">
+                                    <option value="all">All sources</option>
                                     <option value="certstream">CertStream</option>
                                     <option value="opensquat">OpenSquat</option>
                                 </select>
                             </div>
                         </div>
                         <div class="feed" id="detectionFeed">
-                            <div class="feed__empty">
-                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".3"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                                <p>No detections yet — start monitoring to see live results.</p>
-                            </div>
+                            <div class="feed__empty"><p>Nothing yet. Choose Start monitoring and the names appear here as they are found.</p></div>
                         </div>
                     </div>
 
                     <div class="charts-stack">
                         <div class="card card--chart">
-                            <h3>Risk Distribution</h3>
+                            <h3>By risk</h3>
                             <canvas id="chartRisk"></canvas>
                         </div>
                         <div class="card card--chart">
-                            <h3>Detection Timeline</h3>
+                            <h3>By hour of the day</h3>
                             <canvas id="chartTimeline"></canvas>
                         </div>
                     </div>
@@ -151,13 +118,13 @@
             <!-- Detections View -->
             <section class="view" id="view-detections">
                 <div class="card">
-                    <div class="card__header"><h3>All Detections</h3></div>
+                    <div class="card__header"><h3>All detections</h3></div>
                     <div class="table-wrap">
                         <table class="table" id="detectionsTable">
                             <thead>
                                 <tr>
                                     <th>Domain</th><th>Score</th><th>Level</th><th>Source</th>
-                                    <th>Target Brand</th><th>Time</th>
+                                    <th>Imitates</th><th>Time</th>
                                 </tr>
                             </thead>
                             <tbody id="detectionsBody"></tbody>
@@ -170,10 +137,10 @@
             <section class="view" id="view-threats">
                 <div class="stats-row">
                     <div class="card card--full">
-                        <h3>Critical Threat Intelligence</h3>
-                        <p class="desc">High-confidence phishing domains requiring immediate action — brand impersonation, typosquatting, and homograph attacks.</p>
+                        <h3>Names that score 80 or more</h3>
+                        <p class="desc">Look at these first. Each one shows whether it imitates a brand, uses look-alike letters or aims at industrial systems.</p>
                         <div class="feed" id="threatFeed">
-                            <div class="feed__empty"><p>No critical threats detected yet.</p></div>
+                            <div class="feed__empty"><p>No name has scored 80 or more yet.</p></div>
                         </div>
                     </div>
                 </div>
@@ -182,11 +149,11 @@
             <!-- Analyze View -->
             <section class="view" id="view-analyze">
                 <div class="card card--analyze">
-                    <h3>Domain Analysis</h3>
-                    <p class="desc">Analyze any domain for phishing indicators — brand similarity, typosquatting, homograph attacks, entropy analysis, and risk scoring.</p>
+                    <h3>Check one name</h3>
+                    <p class="desc">Gives the score of any domain name and what to do about it. The name is looked up once in DNS.</p>
                     <div class="analyze-form">
-                        <input type="text" id="analyzeDomain" placeholder="Enter domain (e.g. paypal-login-secure.tk)" class="input-lg">
-                        <button class="btn btn--primary" id="btnAnalyze">Analyze</button>
+                        <input type="text" id="analyzeDomain" placeholder="paypal-login-secure.tk" class="input-lg" aria-label="Domain name">
+                        <button class="btn btn--primary" id="btnAnalyze">Check</button>
                     </div>
                     <div id="analyzeResult" class="analyze-result hidden"></div>
                 </div>
@@ -199,8 +166,8 @@
     <div class="modal-overlay" id="modalOverlay">
         <div class="modal" id="detailModal">
             <div class="modal__header">
-                <h3>Detection Details</h3>
-                <button class="modal__close" id="modalClose">&times;</button>
+                <h3>Details</h3>
+                <button class="modal__close" id="modalClose" aria-label="Close">&times;</button>
             </div>
             <div class="modal__body" id="modalBody"></div>
         </div>

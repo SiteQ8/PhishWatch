@@ -42,7 +42,7 @@ class OpenSquatIntegration:
             return []
 
         if not self._available:
-            logger.warning("OpenSquat not found at %s — using fallback", self.opensquat_path)
+            logger.warning("OpenSquat not found at %s, this source stays empty", self.opensquat_path)
             return self._fallback_scan(kw_list)
 
         results: List[Dict] = []

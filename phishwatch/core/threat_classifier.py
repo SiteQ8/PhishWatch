@@ -171,12 +171,12 @@ class ThreatClassifier:
     def color(score: int) -> str:
         level = ThreatClassifier.classify(score)
         return {
-            "CRITICAL": "#ef4444",
-            "HIGH": "#f97316",
-            "MEDIUM": "#eab308",
-            "LOW": "#22c55e",
-            "MINIMAL": "#06b6d4",
-        }.get(level, "#6b7280")
+            "CRITICAL": "#ff8a6b",
+            "HIGH": "#ffc489",
+            "MEDIUM": "#92bbee",
+            "LOW": "#adbfd8",
+            "MINIMAL": "#adbfd8",
+        }.get(level, "#adbfd8")
 
     def report(self, domain: str, analysis: Dict, score: int, ics_det=None) -> Dict:
         """Generate a structured threat report."""
@@ -226,14 +226,14 @@ class ThreatClassifier:
             recs.append("Continue passive monitoring")
 
         if analysis.get("similarity", {}).get("typosquat"):
-            recs.append("Investigate brand impersonation — consider takedown")
+            recs.append("Look into who is imitating the brand and consider a takedown request")
         if analysis.get("homograph", {}).get("detected"):
-            recs.append("Homograph/IDN attack detected — high confidence phishing")
+            recs.append("Look-alike letters in the name: treat it as phishing until shown otherwise")
 
         return recs
 
     @staticmethod
     def _summary(domain: str, score: int, analysis: Dict) -> str:
-        target = analysis.get("similarity", {}).get("target", "unknown")
+        target = analysis.get("similarity", {}).get("target") or "none found"
         level = ThreatClassifier.classify(score)
-        return f"{level} ({score}/100): {domain} — probable target: {target}"
+        return f"{level} ({score}/100): {domain}, brand imitated: {target}"

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """
-PhishWatch v2: Real-time Phishing Detection Platform
-Main Flask + SocketIO application.
+PhishWatch: the Flask and SocketIO application.
 
 Author: Ali AlEnezi (SiteQ8)
 """
