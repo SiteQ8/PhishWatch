@@ -1,87 +1,25 @@
+<!-- logo -->
 <p align="center">
-  <img src="https://img.shields.io/badge/PhishWatch-v2.0.0-blue?style=for-the-badge" alt="Version">
-  <img src="https://img.shields.io/badge/python-3.9+-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python">
-  <img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="License">
-  <img src="https://img.shields.io/badge/CertStream-Real--time-orange?style=for-the-badge" alt="CertStream">
-  <img src="https://img.shields.io/badge/OpenSquat-NRD-purple?style=for-the-badge" alt="OpenSquat">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/about/logo-dark.svg">
+    <img src="docs/about/logo.svg" height="84" alt="PhishWatch">
+  </picture>
 </p>
+<!-- /logo -->
 
-<h1 align="center">🛡️ PhishWatch</h1>
-<h3 align="center">Real-time Phishing Detection Platform</h3>
+# PhishWatch
 
-<p align="center">
-  Monitor, detect, and analyze phishing domains as they appear.<br>
-  Combines <strong>CertStream</strong> certificate transparency monitoring with <strong>OpenSquat</strong><br>
-  domain squatting detection for comprehensive, real-time phishing defense.
-</p>
+PhishWatch follows the public certificate logs, keeps the names that carry a brand you watch, and gives each one a risk score from 0 to 100. It runs as a web dashboard, on the command line or behind a REST API.
 
-<p align="center">
-  <a href="https://siteq8.github.io/PhishWatch/">🔴 Live Demo</a> •
-  <a href="#-quick-start">Quick Start</a> •
-  <a href="#-features">Features</a> •
-  <a href="#-api-reference">API Docs</a> •
-  <a href="#-contributing">Contributing</a>
-</p>
+A phishing site needs a certificate like any other, and every certificate is written to a public log when it is issued. That makes the log the first place where a look-alike name can be seen, often before the site has a page.
 
----
+**[Open the sample page](https://siteq8.github.io/PhishWatch/)** to see 20 made up names, their scores and the reasons.
 
-## Screenshots
+![The PhishWatch dashboard with a sample of made up names](screenshots/dashboard-main.png)
 
-### Dashboard: Live Detection Feed
+## Run it
 
-![PhishWatch Dashboard](screenshots/dashboard-main.png)
-
-> Real-time phishing detection feed with brand impersonation tags, typosquatting detection, risk scoring, and filtered views. Monitors 70+ brands across tech, finance, crypto, e-commerce, and social media.
-
-### Live Monitoring with Alerts
-
-![PhishWatch Live](screenshots/dashboard-live.png)
-
-> Active monitoring with toast alerts for critical threats. Stats update in real-time via WebSocket connections.
-
----
-
-## Features
-
-### Real-time Detection
-- **CertStream Integration**: Monitor SSL/TLS certificates as they're issued globally in real-time
-- **OpenSquat Integration**: Detect domain squatting and typosquatting from newly registered domains
-- **WebSocket Dashboard**: Live updates without page refresh, instant notifications
-
-### Intelligent Analysis
-- **Brand Similarity Detection**: Identify domains impersonating 70+ known brands (PayPal, Microsoft, Google, Amazon, Chase, Coinbase, MetaMask, FedEx, and more)
-- **Typosquatting Detection**: Character substitution (g00gle), omission (gogle), and addition (googles) patterns
-- **Homograph/IDN Detection**: Catch Cyrillic, Greek, and other Unicode lookalike attacks
-- **Shannon Entropy Analysis**: Detect algorithmically generated domains (DGA)
-- **Multi-factor Risk Scoring**: 9-factor weighted scoring system (0-100 scale)
-
-### Professional Dashboard
-- **4 Views**: Dashboard, All Detections, Threat Intelligence, Domain Analysis
-- **Risk Filtering**: Filter by Critical/High/Medium, by source, search
-- **Interactive Charts**: Risk distribution and detection timeline
-- **Manual Analysis**: Analyze any domain on-demand via the UI
-- **CSV/JSON Export**: Export detection data for SIEM integration
-- **Toast Alerts**: Real-time notifications for high-severity detections
-
-### Platform
-- **REST API**: Full API for integration with security tools and automation
-- **CLI Tool**: Command-line interface for scripting and CI/CD
-- **Python Package**: `pip install` ready with `pyproject.toml`
-- **Docker Ready**: Dockerfile and Docker Compose included
-- **CI/CD**: GitHub Actions workflow for testing across Python 3.9-3.12
-- **20+ Unit Tests**: Comprehensive test coverage
-
-### Advanced: ICS/IoT/OT Module
-- Detects phishing targeting industrial control systems (30+ vendors: Siemens, Schneider, Rockwell, Honeywell, ABB...)
-- Industrial protocol keyword matching (Modbus, DNP3, OPC UA, BACnet, PROFINET...)
-- MITRE ATT&CK for ICS technique mapping
-- Automatic ICS-aware risk multiplier for elevated threat scoring
-
----
-
-## Quick Start
-
-### Option 1: pip install
+With Python 3.9 or later:
 
 ```bash
 git clone https://github.com/SiteQ8/PhishWatch.git
@@ -90,212 +28,154 @@ pip install -e .
 phishwatch serve
 ```
 
-Open http://localhost:5000 and click **Start Monitoring**.
+Open http://localhost:5000 and choose **Start monitoring**.
 
-### Option 2: Docker
+With Docker, which also installs [openSquat](https://github.com/atenreiro/opensquat):
 
 ```bash
-git clone https://github.com/SiteQ8/PhishWatch.git
-cd PhishWatch
 docker compose up -d
 ```
 
-### Option 3: Manual
+## Check one name
 
 ```bash
-git clone https://github.com/SiteQ8/PhishWatch.git
-cd PhishWatch
-pip install -r requirements.txt
-python -m phishwatch serve
+phishwatch analyze siemens-modbus-firmware-update-portal.tk
+phishwatch analyze siemens-modbus-firmware-update-portal.tk --json
 ```
 
----
-
-## CLI Usage
-
-### Analyze a domain
-
-```bash
-# Human-readable output
-phishwatch analyze paypal-login-secure.tk
-
-# JSON output
-phishwatch analyze paypal-login-secure.tk --json
 ```
-
-**Example output:**
-```
-============================================================
-  PhishWatch Domain Analysis
-============================================================
-  Domain:       paypal-login-secure.tk
-  Risk Score:   94/100
+  Domain:       siemens-modbus-firmware-update-portal.tk
+  Risk Score:   92/100
   Threat Level: CRITICAL
-  Summary:      CRITICAL (94/100): paypal-login-secure.tk — probable target: paypal
+  Summary:      CRITICAL (92/100): siemens-modbus-firmware-update-portal.tk, brand imitated: siemens
 
-  Recommendations:
-    • IMMEDIATE: Block domain across all network segments including OT
-    • Add to SIEM and firewall deny-lists
-    • Alert SOC and OT security teams
-    • Check for similar domains (typosquatting variants)
-    • Investigate brand impersonation — consider takedown
-============================================================
+  [ICS/OT Context]
+  Category:     Industrial Protocol
+  Sector:       Energy / Manufacturing
+  Vendors:      siemens
+  Protocols:    modbus
+  MITRE ICS:    T0817, T0869
+  Confidence:   75%
 ```
 
-### Start the dashboard
+The name is looked up once in DNS. Nothing else is sent to it.
 
-```bash
-phishwatch serve --port 8080 --debug
-```
+## Where the names come from
 
----
+| Source | What it gives | Needs |
+|---|---|---|
+| CertStream | Every new certificate, as it reaches the public logs. A name is kept when it contains one of 64 watched words | A CertStream server, set in `CERTSTREAM_URL` |
+| openSquat | Newly registered names that match the same words, every 30 minutes | openSquat on the machine, set in `OPENSQUAT_PATH`. Without it this source stays empty |
 
-## API Reference
+## What goes into the score
 
-All endpoints are under `/api/v2/`.
+Nine parts add up to 100. An industrial name is then multiplied by 1.3 to 1.9. Critical starts at 90, high at 70, medium at 50, and the dashboard leaves out anything lower.
 
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/api/v2/status` | Platform status and stats |
-| `GET` | `/api/v2/detections` | List detections (filterable) |
-| `POST` | `/api/v2/start` | Start monitoring |
-| `POST` | `/api/v2/stop` | Stop monitoring |
-| `POST` | `/api/v2/analyze` | Analyze a single domain |
-| `GET/POST/DELETE` | `/api/v2/keywords` | Manage watchlist keywords |
-| `GET` | `/api/v2/export?format=csv` | Export detections (CSV/JSON) |
+| Part | Weight | Where it comes from |
+|---|---|---|
+| Likeness to a brand | 22 | How far the name is from the brand inside it, for 22 brands and 14 industrial vendors |
+| Words in the name | 15 | 28 words such as login, verify and account, many hyphens or digits, a very long name |
+| Ending of the name | 10 | 17 endings such as .tk, .top and .xyz |
+| Industrial target | 10 | 32 vendors, 19 protocols and 27 terms of industrial control and IoT, tied to MITRE ATT&CK for ICS |
+| Answer in DNS | 8 | A name that does not resolve yet gains two points |
+| Random letters | 7 | The entropy of the first part of the name |
+| Look-alike letters | 5 | 13 Cyrillic, Greek and Latin letters that pass for plain ones |
+| Age of the name | 15 | Not collected yet, so every name gets the same middle value |
+| Country | 8 | Not collected yet, the same middle value |
 
-### Query Parameters for `/api/v2/detections`
+After a change to the scoring, `python scripts/sample.py` works out the sample page again.
 
-| Param | Values | Description |
-|-------|--------|-------------|
-| `risk` | `all`, `critical`, `high`, `medium`, `low` | Filter by risk level |
-| `source` | `all`, `certstream`, `opensquat` | Filter by detection source |
-| `ics_only` | `true`, `false` | Show only ICS/OT targeted |
-| `limit` | `1-1000` | Max results |
+## API
 
-### Analyze a domain via API
+| Method | Path | What it does |
+|---|---|---|
+| `GET` | `/api/v2/status` | State of the monitor and its counters |
+| `GET` | `/api/v2/detections` | Detections, filtered by `risk`, `source`, `ics_only` and `limit` (1000 at most) |
+| `POST` | `/api/v2/start`, `/api/v2/stop` | Starts and stops the monitor |
+| `POST` | `/api/v2/analyze` | Scores one name |
+| `GET` `POST` `DELETE` | `/api/v2/keywords` | The watched words |
+| `GET` | `/api/v2/export?format=csv` | Everything found so far, as `csv` or `json` |
 
 ```bash
 curl -X POST http://localhost:5000/api/v2/analyze \
   -H "Content-Type: application/json" \
-  -d '{"domain": "g00gle-account-security.top"}'
+  -d '{"domain": "paypal-secure-login-verify-account.tk"}'
 ```
 
----
+## Settings
 
-## Architecture
+| Variable | Default | |
+|---|---|---|
+| `SECRET_KEY` | a development key | Set your own before anyone else can reach the dashboard |
+| `CERTSTREAM_URL` | `wss://certstream.calidog.io/` | The CertStream server to listen to |
+| `OPENSQUAT_PATH` | `/opt/opensquat/opensquat.py` | Where openSquat is installed |
+| `OPENSQUAT_SCAN_INTERVAL` | `1800` | Seconds between two openSquat scans |
+| `MEDIUM_THRESHOLD` | `50` | Lowest score that is kept |
+| `MAX_DETECTIONS` | `5000` | How many detections are held |
 
-```
-PhishWatch/
-├── phishwatch/
-│   ├── __init__.py              # Package metadata
-│   ├── __main__.py              # python -m phishwatch
-│   ├── app.py                   # Flask + SocketIO application
-│   ├── cli.py                   # CLI entry point
-│   ├── config.py                # Configuration & brand watchlists
-│   ├── core/
-│   │   ├── domain_analyzer.py   # Domain analysis (similarity, entropy, homograph)
-│   │   ├── threat_classifier.py # Multi-factor risk scoring
-│   │   ├── ics_iot_detector.py  # ICS/IoT/OT detection module (advanced)
-│   │   ├── certstream_monitor.py# Real-time certificate monitoring
-│   │   └── opensquat_integration.py # Domain squatting detection
-│   ├── templates/
-│   │   └── dashboard.html       # Web dashboard
-│   └── static/
-│       ├── css/dashboard.css
-│       └── js/dashboard.js
-├── tests/                       # Test suite (20+ tests)
-├── docs/index.html              # GitHub Pages live demo
-├── screenshots/                 # Dashboard screenshots
-├── Dockerfile                   # Production container
-├── docker-compose.yml
-├── pyproject.toml               # Python packaging
-└── README.md
-```
+## Limits
 
-### Detection Pipeline
+- A swapped letter such as g00gle is not caught, because a name is only compared with a brand it carries in full.
+- Look-alike letters are found in a name written in Unicode. A name in its `xn--` form is not decoded.
+- Detections stay in memory and are gone after a restart. Export them first.
+- The dashboard has no sign in and listens on every address of the machine. Keep it on a network you trust, or behind a proxy that asks for a sign in.
+- A score is a hint for an analyst. It is not proof that a site is fraudulent.
 
-```
-CertStream (WSS) ──┐
-                    ├─▶ Domain Analyzer ─▶ Threat Classifier ─▶ Dashboard
-OpenSquat (NRD) ───┘    · Brand similarity    · 9-factor scoring   · WebSocket
-                        · Typosquatting        · ICS/OT multiplier  · Real-time
-                        · Homograph detect     · Classification     · Alerts
-                        · Entropy / DGA        · Recommendations    · Export
-```
-
----
-
-## Testing
+## Tests
 
 ```bash
 pip install -e ".[dev]"
-pytest tests/ -v --cov=phishwatch
+pytest
 ```
 
----
+The tests stay off the network, and one of them checks that the sample page shows the scores the code gives.
 
-## Docker Deployment
+## Sample data
 
-```bash
-docker compose up -d
-# Or manually:
-docker build -t phishwatch .
-docker run -p 5000:5000 -e SECRET_KEY=your-secret phishwatch
-```
+The names on the sample page are made up, and the brands in them only serve as examples. A running instance shows its own detections.
 
----
+<!-- about -->
+## The author and the book
 
-## Configuration
+<a href="https://cyberingulf.3li.info/"><img src="docs/about/books-en.webp" width="360" align="right" alt="The two books standing side by side, the English textbook in front and the Arabic reference behind it"></a>
 
-Environment variables or `.env` file:
+PhishWatch is by [Ali AlEnezi](https://3li.info), a senior security architect in Kuwait who leads security architecture at one of the largest financial institutions in the country and chairs cybersecurity risk committees in the financial sector in Kuwait and the Arabian Gulf.
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `SECRET_KEY` | `change-me` | Flask secret key |
-| `LOG_LEVEL` | `INFO` | Logging level |
-| `CERTSTREAM_URL` | `wss://certstream.calidog.io/` | CertStream endpoint |
-| `OPENSQUAT_SCAN_INTERVAL` | `1800` | Seconds between scans |
-| `MAX_DETECTIONS` | `5000` | Max stored detections |
-| `CRITICAL_THRESHOLD` | `90` | Critical risk threshold |
+Its information is used to update his textbook, [Cybersecurity in the Gulf](https://cyberingulf.3li.info/). When the logs show a wording nobody had seen before, its words go into the tool, the scores are worked out again and the new example replaces the old one in the chapter. It adds:
 
----
+- How a phishing name is worded, and what gives it away (chapter 2, Threat Actors and Landmark Incidents)
+- Names that imitate the vendors of control systems in power and oil (chapter 14, Critical Infrastructure and Operational Technology)
+- A class exercise: a suspicious name, its score and the reasons (chapter 21, People, Culture and Workforce)
 
-## Roadmap
+The [About page](https://siteq8.github.io/PhishWatch/about/) shows where each of these lands in the book.
 
-- [ ] STIX/TAXII export for threat intelligence sharing
-- [ ] VirusTotal & URLScan.io integration
-- [ ] Machine learning classifier for phishing confidence
-- [ ] Email/Slack alerting for critical detections
-- [ ] SQLite/PostgreSQL persistence
-- [ ] Grafana dashboard integration
-- [ ] YARA rule generation from detections
-- [ ] Shodan integration for infrastructure analysis
+<br clear="both">
 
----
+<div dir="rtl">
 
-## Contributing
+## عن الأداة والكتاب
 
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md).
+<a href="https://gulfcyber.3li.info/"><img src="docs/about/books-ar.webp" width="360" align="left" alt="الكتابان واقفان جنبا إلى جنب، المرجع العربي في الأمام والكتاب الإنجليزي خلفه"></a>
 
----
+أداة تتابع سجلات الشهادات لحظة بلحظة، فتلتقط أسماء المواقع التي تحمل اسم علامة تحميها وتعطي كل اسم درجة خطورة من 0 إلى 100.
 
-## Demo data
+أعدها [علي العنزي](https://3li.info)، وهو مهندس وقيادي في أمن المعلومات يقود هندسة الأمن في إحدى كبرى المؤسسات المالية في الكويت، ويرأس لجانا لمخاطر الأمن السيبراني في القطاع المالي في الكويت والخليج العربي.
 
-Demo data: the dashboard on the hosted demo page shows hardcoded samples that only show how the tool works. The domains and detections are made up, and the well known brands they imitate appear only as examples. A running instance shows its own detections.
+تستخدم معلومات الأداة في تحديث كتابه [«المرجع الخليجي الشامل في الأمن السيبراني»](https://gulfcyber.3li.info/).
+
+حين تظهر في السجلات صياغة لم تكن معروفة تضاف كلماتها إلى الأداة وتحسب الدرجات من جديد، ثم يحل المثال الجديد محل القديم في الفصل.
+
+- كيف يصاغ اسم الموقع المزيف وما الذي يفضحه (الفصل 2، التهديدات والمهاجمون)
+- أسماء تنتحل موردي أنظمة التحكم في منشآت الكهرباء والنفط (الفصل 12، أمن الأنظمة الصناعية وإنترنت الأشياء)
+- تمرين للموظفين على اسم مشبوه ودرجته وأسبابها (الفصل 17، العنصر البشري والتوعية الأمنية)
+
+في [صفحة عن الأداة](https://siteq8.github.io/PhishWatch/about/ar/) موضع كل إضافة من فصول الكتاب.
+
+<br clear="both">
+
+</div>
+<!-- /about -->
 
 ## License
 
-MIT License, see [LICENSE](LICENSE).
-
----
-
-## Author
-
-**Ali AlEnezi** ([@SiteQ8](https://github.com/SiteQ8))
-
----
-
-<p align="center">
-  <strong>PhishWatch</strong>, Catching phishing domains before they catch you.
-</p>
+MIT, see [LICENSE](LICENSE).
