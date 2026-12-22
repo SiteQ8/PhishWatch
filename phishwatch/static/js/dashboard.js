@@ -79,7 +79,7 @@ class PhishWatchDashboard {
             dot.classList.add('active'); label.textContent = 'Monitoring';
         } else {
             btn.textContent = 'Start monitoring'; btn.classList.remove('active');
-            dot.classList.remove('active'); label.textContent = 'Offline';
+            dot.classList.remove('active'); label.textContent = 'Not monitoring';
         }
     }
 
@@ -96,14 +96,14 @@ class PhishWatchDashboard {
         const container = document.getElementById('detectionFeed');
         const filtered = this.getFiltered();
         if (!filtered.length) {
-            container.innerHTML = '<div class="feed__empty"><p>No name matches these filters.</p></div>';
+            const why = this.detections.length ? 'No name matches these filters.' : 'Nothing yet. Choose Start monitoring and the names appear here as they are found.';
+            container.innerHTML = `<div class="feed__empty"><p>${why}</p></div>`;
             return;
         }
         container.innerHTML = filtered.slice(0, 80).map(d => {
             const rc = this.riskClass(d);
             const time = this.timeAgo(d.timestamp);
-            const target = d.similarity?.target;
-            const targetBadge = target ? `<span>Imitates ${target}</span>` : '';
+            const targetBadge = `<span>${this.imitates(d)}</span>`;
             const icsBadge = d.ics_targeted ? `<span>Industrial</span>` : '';
             return `<div class="feed-item" onclick="dashboard.showDetail(${d.id})">
                 <div>
@@ -122,6 +122,7 @@ class PhishWatchDashboard {
     renderTable() {
         const tbody = document.getElementById('detectionsBody');
         if (!tbody) return;
+        document.getElementById('detectionsEmpty').hidden = this.detections.length > 0;
         tbody.innerHTML = this.detections.slice(0, 200).map(d => {
             const rc = this.riskClass(d);
             return `<tr onclick="dashboard.showDetail(${d.id})" style="cursor:pointer">
@@ -129,7 +130,7 @@ class PhishWatchDashboard {
                 <td><span class="risk-pill risk-pill--${rc}">${d.risk_score}</span></td>
                 <td>${this.level(d.threat_level)}</td>
                 <td>${d.source}</td>
-                <td>${d.similarity?.target || 'No brand'}</td>
+                <td>${this.brand(d.similarity?.target) || 'No brand'}</td>
                 <td>${this.timeAgo(d.timestamp)}</td>
             </tr>`;
         }).join('');
@@ -150,7 +151,7 @@ class PhishWatchDashboard {
                     <div class="feed-item__domain">${this.esc(d.domain)}</div>
                     <div class="feed-item__meta">
                         <span>${this.level(d.threat_level)}</span>
-                        <span>${d.similarity?.target || 'No brand'}</span>
+                        <span>${this.imitates(d)}</span>
                         <span>${this.timeAgo(d.timestamp)}</span>
                         ${d.homograph?.detected ? '<span>Look-alike letters</span>' : ''}
                         ${d.ics_targeted ? '<span>Industrial</span>' : ''}
@@ -175,7 +176,7 @@ class PhishWatchDashboard {
                     <div class="detail-item"><label>Sector</label><span>${d.ics_sector || 'None'}</span></div>
                     <div class="detail-item"><label>Vendors</label><span class="mono">${(d.ics_vendors || []).join(', ') || 'None'}</span></div>
                     <div class="detail-item"><label>Protocols</label><span class="mono">${(d.ics_protocols || []).join(', ') || 'None'}</span></div>
-                    <div class="detail-item"><label>MITRE ICS</label><span class="mono">${(d.ics_mitre || []).join(', ') || 'None'}</span></div>
+                    <div class="detail-item"><label>ATT&amp;CK for ICS</label><span class="mono">${(d.ics_mitre || []).join(', ') || 'None'}</span></div>
                 </div>
             </div>`;
         }
@@ -189,10 +190,10 @@ class PhishWatchDashboard {
                 </div>
             </div>
             <div class="detail-grid" style="margin-top:1rem">
-                <div class="detail-item"><label>Imitates</label><span>${d.similarity?.target || 'None'}</span></div>
+                <div class="detail-item"><label>Imitates</label><span>${this.brand(d.similarity?.target) || 'No brand'}</span></div>
                 <div class="detail-item"><label>Likeness</label><span>${d.similarity?.score || 0}%</span></div>
                 <div class="detail-item"><label>Entropy</label><span class="mono">${(d.entropy || 0).toFixed(2)}</span></div>
-                <div class="detail-item"><label>IP address</label><span class="mono">${d.ip_address || 'None'}</span></div>
+                <div class="detail-item"><label>IP address</label><span class="mono">${d.ip_address || 'No answer in DNS'}</span></div>
                 <div class="detail-item"><label>Look-alike letters</label><span>${d.homograph?.detected ? 'Yes' : 'No'}</span></div>
                 <div class="detail-item"><label>Log</label><span>${this.esc(d.log) || 'None'}</span></div>
             </div>
@@ -200,7 +201,7 @@ class PhishWatchDashboard {
             <div style="margin-top:1rem">
                 <h4 class="detail-h">Found in the name</h4>
                 <ul class="found">
-                    ${(d.risk_factors || []).map(f => `<li>${this.esc(f)}</li>`).join('')}
+                    ${(d.risk_factors || []).map(f => `<li>${this.esc(this.factor(f))}</li>`).join('') || '<li>None of the words or endings</li>'}
                 </ul>
             </div>`;
         document.getElementById('modalOverlay').classList.add('active');
@@ -218,12 +219,13 @@ class PhishWatchDashboard {
         try {
             const res = await fetch('/api/v2/analyze', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ domain }) });
             const data = await res.json();
+            if (!res.ok || data.risk_score === undefined) throw new Error(data.error || res.status);
             let icsHtml = '';
             if (data.ics_context) {
                 const ctx = data.ics_context;
                 icsHtml = `<div class="result-section">
                     <h4>Aimed at industrial systems</h4>
-                    <ul><li>Category: ${ctx.category || 'None'}</li><li>Sector: ${ctx.sector || 'None'}</li><li>Vendors: ${(ctx.vendors || []).join(', ') || 'None'}</li><li>MITRE ICS: ${(ctx.mitre_techniques || []).join(', ') || 'None'}</li></ul>
+                    <ul><li>Category: ${ctx.category || 'None'}</li><li>Sector: ${ctx.sector || 'None'}</li><li>Vendors: ${(ctx.vendors || []).join(', ') || 'None'}</li><li>ATT&amp;CK for ICS: ${(ctx.mitre_techniques || []).join(', ') || 'None'}</li></ul>
                 </div>`;
             }
             resultDiv.innerHTML = `
@@ -231,14 +233,14 @@ class PhishWatchDashboard {
                     <div class="result-score" style="border:3px solid ${data.color}; color:${data.color}">${data.risk_score}</div>
                     <div>
                         <div style="font-family:var(--font-mono); font-size:1.1rem; color:var(--text-0)">${this.esc(domain)}</div>
-                        <div style="color:var(--text-2)">${data.summary || ''}</div>
+                        <div style="color:var(--text-2)">${this.level(data.threat_level)} risk</div>
                     </div>
                 </div>
                 <div class="result-sections" style="margin-top:1rem">
                     ${icsHtml}
                     <div class="result-section"><h4>What to do</h4><ul>${(data.recommendations || []).map(r => `<li>${this.esc(r)}</li>`).join('')}</ul></div>
                 </div>`;
-        } catch (err) { resultDiv.innerHTML = `<p style="color:var(--red)">Error: ${err.message}</p>`; }
+        } catch (err) { console.error('Check error:', err); resultDiv.innerHTML = '<p style="color:var(--red)">The server gave no score. See whether PhishWatch is still running, then try again.</p>'; }
     }
 
     initCharts() {
@@ -289,7 +291,7 @@ class PhishWatchDashboard {
         const container = document.getElementById('toastContainer');
         const toast = document.createElement('div');
         toast.className = 'toast';
-        toast.innerHTML = `<div class="toast__title">${this.level(d.threat_level)} risk</div><div class="toast__domain">${this.esc(d.domain)}</div><div class="toast__score">${d.risk_score} of 100${d.similarity?.target ? ', imitates ' + d.similarity.target : ''}</div>`;
+        toast.innerHTML = `<div class="toast__title">${this.level(d.threat_level)} risk</div><div class="toast__domain">${this.esc(d.domain)}</div><div class="toast__score">${d.risk_score} of 100${d.similarity?.target ? ', imitates ' + this.brand(d.similarity.target) : ''}</div>`;
         container.appendChild(toast);
         setTimeout(() => toast.remove(), 6000);
     }
@@ -304,6 +306,13 @@ class PhishWatchDashboard {
     }
 
     setText(id, val) { const el = document.getElementById(id); if (el) el.textContent = val; }
+    brand(b) {
+        const spelt = { abb: 'ABB', aveva: 'AVEVA', factorytalk: 'FactoryTalk', 'ge-digital': 'GE Digital', github: 'GitHub', linkedin: 'LinkedIn', paypal: 'PayPal', stackoverflow: 'Stack Overflow', whatsapp: 'WhatsApp' };
+        return b ? spelt[b] || b[0].toUpperCase() + b.slice(1) : '';
+    }
+    imitates(d) { const b = this.brand(d.similarity?.target); return b ? `Imitates ${b}` : 'No brand'; }
+    // what the analyzer writes for the score, in the words of the page
+    factor(f) { return f.replace(/^Suspicious keyword: /, 'the word ').replace(/^Suspicious TLD: /, 'the ending ').replace('Excessive', 'many').replace('Unusually long domain', 'a very long name').replace(/^High entropy/, 'random letters'); }
     level(l) { return l ? l[0] + l.slice(1).toLowerCase() : ''; }
     riskClass(d) { const l = d.threat_level.toLowerCase(); return l === 'minimal' ? 'low' : l; }
     timeAgo(ts) { const s = Math.floor((Date.now() - new Date(ts).getTime()) / 1000); if (s<60) return s+'s ago'; if (s<3600) return Math.floor(s/60)+'m ago'; if (s<86400) return Math.floor(s/3600)+'h ago'; return Math.floor(s/86400)+'d ago'; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- The advice under a score starts with checking the name, because a score proves nothing by itself
+- The dashboard and the command line give the level, the brand and the words found in plain English
+- An empty dashboard says that nothing has been found yet, and a failed check says that the server gave no score. It showed "undefined" before
+- On a phone the list of detections has one name to a row, with its score beside it
+
 ## 2.1.0, 22 December 2026
 
 The score has a new scale, so scores from 2.0.0 cannot be compared with the new ones. Before, a name without an industrial word stopped at 63 and could never be high or critical.

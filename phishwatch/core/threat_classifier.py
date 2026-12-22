@@ -164,32 +164,32 @@ class ThreatClassifier:
         recs = []
         if level == "CRITICAL":
             recs.extend([
-                "IMMEDIATE: Block domain across all network segments including OT",
-                "Add to SIEM and firewall deny-lists",
-                "Alert SOC and OT security teams",
-                "Check for similar domains (typosquatting variants)",
+                "Check the name first: who registered it, when, and what an isolated browser shows",
+                "If it is phishing, block it in DNS, the proxy and the firewall, plant network too",
+                "Tell the security team, and the control engineers if the name is aimed at them",
+                "Look for other names with the same wording",
             ])
         elif level == "HIGH":
             recs.extend([
-                "Block domain in web proxy and DNS sinkhole",
-                "Add to monitoring watchlist",
-                "Notify affected asset owners",
+                "Check the name first, then block it in DNS and the web proxy if it is phishing",
+                "Tell the owners of the system or the brand it imitates",
+                "Keep it under watch, because a page may appear on it later",
             ])
         elif level == "MEDIUM":
             recs.extend([
-                "Add to watchlist for continued monitoring",
-                "Investigate if accessed from OT network segments",
+                "Keep it under watch, because a page may appear on it later",
+                "Check whether anyone on your network has opened it",
             ])
         else:
-            recs.append("Continue passive monitoring")
+            recs.append("Nothing to do now")
 
         if analysis.get("similarity", {}).get("typosquat"):
-            recs.append("Look into who is imitating the brand and consider a takedown request")
+            recs.append("If the brand is yours, ask the registrar or the host to take it down")
         if analysis.get("homograph", {}).get("detected"):
-            recs.append("Look-alike letters: treat the name as phishing until shown otherwise")
+            recs.append("It has look-alike letters, so read it letter by letter")
 
         return recs
 
     def _summary(self, domain: str, score: int, analysis: Dict) -> str:
-        target = analysis.get("similarity", {}).get("target") or "none found"
-        return f"{self.classify(score)} ({score}/100): {domain}, brand imitated: {target}"
+        target = analysis.get("similarity", {}).get("target") or "no brand"
+        return f"{domain}: {self.classify(score).lower()} risk, {score} of 100, imitates {target}"

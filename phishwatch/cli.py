@@ -22,18 +22,18 @@ def main():
 
     # ── serve ──
     serve_p = sub.add_parser("serve", help="Start the web dashboard")
-    serve_p.add_argument("-H", "--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
+    serve_p.add_argument("-H", "--host", default="0.0.0.0", help="Address to listen on")
     serve_p.add_argument("-p", "--port", type=int, default=5000, help="Port (default: 5000)")
     serve_p.add_argument("--debug", action="store_true", help="Debug mode")
 
     # ── analyze ──
-    analyze_p = sub.add_parser("analyze", help="Analyze a single domain")
-    analyze_p.add_argument("domain", help="Domain to analyze")
+    analyze_p = sub.add_parser("analyze", help="Score one name")
+    analyze_p.add_argument("domain", help="The name to score")
     analyze_p.add_argument("--json", action="store_true", dest="as_json", help="JSON output")
 
     # ── scan ──
-    scan_p = sub.add_parser("scan", help="Run OpenSquat scan with keywords")
-    scan_p.add_argument("-k", "--keywords", nargs="+", required=True, help="Keywords to scan")
+    scan_p = sub.add_parser("scan", help="Look for words in newly registered names, with openSquat")
+    scan_p.add_argument("-k", "--keywords", nargs="+", required=True, help="The words to look for")
 
     args = parser.parse_args()
 
@@ -62,19 +62,19 @@ def main():
             print("  PhishWatch")
             print(f"{'='*60}")
             print(f"  Domain:       {args.domain}")
-            print(f"  Risk Score:   {score}/100")
-            print(f"  Threat Level: {report['threat_level']}")
-            print(f"  Summary:      {report['summary']}")
+            print(f"  Score:        {score} of 100")
+            print(f"  Level:        {report['threat_level'].capitalize()}")
+            print(f"  Imitates:     {analysis.get('similarity', {}).get('target') or 'no brand'}")
             if report.get("ics_context"):
                 ctx = report["ics_context"]
-                print("\n  [ICS/OT Context]")
-                print(f"  Category:     {ctx.get('category', 'N/A')}")
-                print(f"  Sector:       {ctx.get('sector', 'N/A')}")
+                print("\n  Industrial words")
+                print(f"  Category:     {ctx.get('category') or 'None'}")
+                print(f"  Sector:       {ctx.get('sector') or 'None'}")
                 print(f"  Vendors:      {', '.join(ctx.get('vendors', [])) or 'None'}")
                 print(f"  Protocols:    {', '.join(ctx.get('protocols', [])) or 'None'}")
-                print(f"  MITRE ICS:    {', '.join(ctx.get('mitre_techniques', [])) or 'None'}")
+                print(f"  ATT&CK ICS:   {', '.join(ctx.get('mitre_techniques', [])) or 'None'}")
                 print(f"  Confidence:   {ctx.get('confidence', 0):.0%}")
-            print("\n  Recommendations:")
+            print("\n  What to do:")
             for r in report.get("recommendations", []):
                 print(f"    - {r}")
             print(f"{'='*60}\n")
@@ -86,7 +86,7 @@ def main():
         if results:
             print(json.dumps(results, indent=2))
         else:
-            print("No results (OpenSquat may not be installed)")
+            print("Nothing found. This needs openSquat on the machine, see OPENSQUAT_PATH.")
 
     else:
         parser.print_help()

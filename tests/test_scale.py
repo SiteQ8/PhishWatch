@@ -77,7 +77,8 @@ def test_the_thresholds_in_the_settings_set_the_levels():
     classifier = ThreatClassifier(Strict())
     levels = [classifier.classify(x) for x in (80, 55, 25, 10)]
     assert levels == ["CRITICAL", "HIGH", "MEDIUM", "MINIMAL"]
-    assert classifier.report("a.com", {}, 80)["recommendations"][0].startswith("IMMEDIATE")
+    advice = classifier.report("a.com", {}, 80)["recommendations"]
+    assert advice[0].startswith("Check the name first: who")
 
 
 def test_every_setting_is_used():

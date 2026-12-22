@@ -43,7 +43,7 @@
             <div class="sidebar__status">
                 <div class="status-badge" id="statusBadge">
                     <span class="status-dot" id="statusDot"></span>
-                    <span id="statusLabel">Offline</span>
+                    <span id="statusLabel">Not monitoring</span>
                 </div>
                 <button class="btn-monitor" id="toggleMonitor">Start monitoring</button>
             </div>
@@ -120,7 +120,7 @@
                 <div class="card">
                     <div class="card__header"><h3>All detections</h3></div>
                     <div class="table-wrap">
-                        <table class="table" id="detectionsTable">
+                        <table class="table stack" id="detectionsTable">
                             <thead>
                                 <tr>
                                     <th>Domain</th><th>Score</th><th>Level</th><th>Source</th>
@@ -129,6 +129,7 @@
                             </thead>
                             <tbody id="detectionsBody"></tbody>
                         </table>
+                        <p class="feed__empty" id="detectionsEmpty" hidden>Nothing yet. Choose Start monitoring and the names appear here as they are found.</p>
                     </div>
                 </div>
             </section>

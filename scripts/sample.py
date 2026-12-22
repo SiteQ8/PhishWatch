@@ -1,4 +1,4 @@
-"""Puts the made up names of the sample page into docs/index.html, with the scores this code gives them.
+"""Puts the made-up names of the sample page into docs/index.html, with the scores this code gives them.
 
 Run it after a change to the scoring:  python scripts/sample.py
 The DNS step is switched off, so no name is looked up.

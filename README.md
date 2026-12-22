@@ -13,9 +13,9 @@ PhishWatch follows the public certificate logs, keeps the names that carry a bra
 
 A phishing site needs a certificate like any other, and every certificate is written to a public log when it is issued. That makes the log the first place where a look-alike name can be seen, often before the site has a page.
 
-**[Open the sample page](https://siteq8.github.io/PhishWatch/)** to see 20 made up names, their scores and the reasons.
+**[Open the sample page](https://siteq8.github.io/PhishWatch/)** to see 20 made-up names, their scores and the reasons.
 
-![The PhishWatch dashboard with a sample of made up names](screenshots/dashboard-main.png)
+![The PhishWatch dashboard with a sample of made-up names](screenshots/dashboard-main.png)
 
 ## Run it
 
@@ -45,16 +45,16 @@ phishwatch analyze siemens-modbus-firmware-update-portal.tk --json
 
 ```
   Domain:       siemens-modbus-firmware-update-portal.tk
-  Risk Score:   100/100
-  Threat Level: CRITICAL
-  Summary:      CRITICAL (100/100): siemens-modbus-firmware-update-portal.tk, brand imitated: siemens
+  Score:        100 of 100
+  Level:        Critical
+  Imitates:     siemens
 
-  [ICS/OT Context]
+  Industrial words
   Category:     Industrial Protocol
   Sector:       Energy / Manufacturing
   Vendors:      siemens
   Protocols:    modbus
-  MITRE ICS:    T0817, T0869
+  ATT&CK ICS:   T0817, T0869
   Confidence:   75%
 ```
 
@@ -124,7 +124,8 @@ With Docker, copy `.env.example` to `.env` and change the values there.
 - A swapped letter such as g00gle is not caught, because a name is only compared with a brand it carries in full.
 - Only the .com of a brand counts as its own. The other names a brand owns are scored like any other name.
 - Detections stay in memory and are gone after a restart. Export them first.
-- The dashboard has no sign in and listens on every address of the machine. Keep it on a network you trust, or behind a proxy that asks for a sign in.
+- The dashboard has no sign-in and listens on every address of the machine. Keep it on a network you trust, or behind a proxy that asks for a sign-in.
+- When the CertStream server does not answer, the dashboard still says Monitoring and finds nothing. The log of the server shows the error.
 - A score is a hint for an analyst. It is not proof that a site is fraudulent.
 
 ## Tests

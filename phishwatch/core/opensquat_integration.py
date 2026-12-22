@@ -38,7 +38,7 @@ class OpenSquatIntegration:
         """
         kw_list = keywords or self.keywords
         if not kw_list:
-            logger.warning("No keywords configured for OpenSquat scan")
+            logger.warning("No words are set for the openSquat scan")
             return []
 
         if not self._available:
@@ -75,21 +75,21 @@ class OpenSquatIntegration:
                                 "source": "openSquat",
                             })
             else:
-                logger.error("OpenSquat failed: %s", proc.stderr[:500])
+                logger.error("openSquat failed: %s", proc.stderr[:500])
 
             # Cleanup
             Path(kf_path).unlink(missing_ok=True)
             Path(of_path).unlink(missing_ok=True)
 
         except subprocess.TimeoutExpired:
-            logger.error("OpenSquat scan timed out")
+            logger.error("The openSquat scan took too long")
         except Exception as exc:
-            logger.error("OpenSquat error: %s", exc)
+            logger.error("openSquat error: %s", exc)
 
         return results
 
     def _fallback_scan(self, keywords: List[str]) -> List[Dict]:
         """Lightweight fallback when OpenSquat binary isn't available."""
         # Returns empty: actual scanning requires the OpenSquat tool
-        logger.info("Fallback mode: OpenSquat binary not available, skipping scan")
+        logger.info("openSquat is not on this machine, so no scan was made")
         return []

@@ -232,7 +232,7 @@ class PhishWatch:
                     if self.monitoring:
                         self._on_domain_found(r["domain"], {"source": "openSquat"})
             except Exception as exc:
-                logger.error("OpenSquat loop error: %s", exc)
+                logger.error("openSquat loop error: %s", exc)
             # Sleep in small increments so we can stop quickly
             for _ in range(self.cfg.OPENSQUAT_SCAN_INTERVAL):
                 if not self.monitoring:

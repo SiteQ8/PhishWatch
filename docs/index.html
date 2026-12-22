@@ -15,6 +15,7 @@
 <style>
 @font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-latin-400.woff2') format('woff2'); }
 @font-face { font-family: 'Alexandria'; font-weight: 600; font-display: swap; src: url('about/fonts/alexandria-latin-600.woff2') format('woff2'); }
+@font-face { font-family: 'Alexandria'; font-weight: 400; font-display: swap; src: url('about/fonts/alexandria-arabic-400.woff2') format('woff2'); unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF; }
 :root {
   color-scheme: dark;
   --ground: #0b1c33;
@@ -58,6 +59,7 @@ button, select, input { font: inherit; color: inherit; }
 
 .intro { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 28px 64px; align-items: end; padding-block: 48px 36px; }
 h1 { font-size: clamp(1.875rem, 1.3rem + 2vw, 2.875rem); line-height: 1.2; letter-spacing: -.015em; }
+.intro h1 { max-width: 12em; }
 .keep { white-space: nowrap; }
 .lead { color: var(--soft); font-size: 1.0625rem; line-height: 1.7; }
 
@@ -69,7 +71,7 @@ h1 { font-size: clamp(1.875rem, 1.3rem + 2vw, 2.875rem); line-height: 1.2; lette
 .figures dd { font-weight: 600; font-size: 1.625rem; line-height: 1.25; }
 .filters { display: flex; flex-wrap: wrap; gap: 12px; }
 .filters label { display: grid; gap: 4px; color: var(--soft); font-size: .875rem; }
-.filters input, .filters select { height: 44px; padding: 0 12px; border: 1px solid var(--edge); border-radius: 5px; background: var(--ground); color: var(--ink); font-size: 1rem; }
+.filters input, .filters select { min-height: 44px; padding: 5px 12px; line-height: 1.85; border: 1px solid var(--edge); border-radius: 5px; background: var(--ground); color: var(--ink); font-size: 1rem; }
 .filters input { width: 210px; }
 
 .split { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
@@ -129,6 +131,7 @@ code { font-family: var(--mono); font-size: .94em; }
 
 @media (max-width: 960px) {
   .intro { grid-template-columns: minmax(0, 1fr); padding-block: 36px 28px; }
+  .intro h1 { max-width: none; }
   .split { grid-template-columns: minmax(0, 1fr); }
   .why { order: -1; border-left: 0; border-bottom: 1px solid var(--line); }
   .names { height: auto; min-height: 0; }
@@ -142,6 +145,7 @@ code { font-family: var(--mono); font-size: .94em; }
   .figures dd { font-size: 1.375rem; }
   .names th { padding: 10px 16px; }
   .names td { padding: 0 16px; }
+  .names td:first-child { padding-right: 0; }
   .names .score { width: 84px; padding-left: 0; }
   .names .track { display: none; }
   .meter { grid-template-columns: 1fr; }
@@ -156,6 +160,7 @@ code { font-family: var(--mono); font-size: .94em; }
   .weights td, .weights td:first-child, .weights td:nth-child(2) { width: auto; padding: 0; border: 0; }
   .weights td:last-child { grid-column: 1 / -1; color: var(--soft); }
   .part { padding-top: 56px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
@@ -189,7 +194,7 @@ code { font-family: var(--mono); font-size: .94em; }
       <div class="strip">
         <dl class="figures" id="figures"></dl>
         <form class="filters" id="filters" autocomplete="off">
-          <label>Search <input type="search" id="q" placeholder="part of a name"></label>
+          <label>Search <input type="search" id="q" dir="auto" placeholder="part of a name"></label>
           <label>Risk
             <select id="level"><option value="">All</option><option value="critical">Critical</option><option value="high">High</option><option value="medium">Medium</option></select>
           </label>
@@ -254,7 +259,8 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
         <li>A swapped letter such as g00gle is not caught, because a name is only compared with a brand it carries in full.</li>
         <li>Detections stay in memory, 5,000 at most, and are gone after a restart. Export them to CSV or JSON first.</li>
         <li>Only the .com of a brand counts as its own. The other names a brand owns are scored like any other name.</li>
-        <li>The dashboard has no sign in, so keep it on a network you trust or behind a proxy that asks for one.</li>
+        <li>The dashboard has no sign-in, so keep it on a network you trust or behind a proxy that asks for one.</li>
+        <li>When the CertStream server does not answer, the dashboard still says Monitoring and finds nothing. The log of the server shows the error.</li>
       </ul>
     </section>
   </div>
@@ -299,6 +305,8 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
     homograph: 'Look-alike letters', entropy: 'Random letters', dns: 'No answer in DNS'
   };
   var words = { critical: 'Critical', high: 'High', medium: 'Medium' };
+  var spelt = { abb: 'ABB', github: 'GitHub', linkedin: 'LinkedIn', paypal: 'PayPal', whatsapp: 'WhatsApp' };
+  var brand = function (b) { return spelt[b] || b.charAt(0).toUpperCase() + b.slice(1); };
   var chosen = data[0].domain;
 
   function el(tag, cls, text) {
@@ -335,12 +343,14 @@ phishwatch analyze paypal-login-secure.tk --json</pre>
   function rows() {
     var list = visible(), body = $('rows');
     body.textContent = '';
+    // the reasons on the side belong to a name that is in the list
+    if (list.length && !list.some(function (d) { return d.domain === chosen; })) { chosen = list[0].domain; why(false); }
     list.forEach(function (d) {
       var tr = el('tr', d.level + (d.domain === chosen ? ' on' : '')), name = el('td'), score = el('td', 'score'), pick = el('button', 'pick'), m = el('div', 'meter');
       pick.type = 'button';
       pick.setAttribute('aria-pressed', d.domain === chosen);
       pick.appendChild(el('b', '', d.domain));
-      pick.appendChild(el('span', '', (d.target ? 'Imitates ' + d.target : 'Industrial words, no brand') + ', from ' + d.source));
+      pick.appendChild(el('span', '', (d.target ? 'Imitates ' + brand(d.target) : 'Industrial words, no brand') + ', from ' + d.source));
       pick.addEventListener('click', function () { chosen = d.domain; rows(); why(true); });
       name.appendChild(pick);
       m.appendChild(el('b', '', d.score));
