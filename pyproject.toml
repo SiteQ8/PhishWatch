@@ -41,7 +41,7 @@ dependencies = [
     "dnspython>=2.4",
     "requests>=2.31",
     "Levenshtein>=0.21",
-    "eventlet>=0.33",
+    "eventlet>=0.40.3",
     "gunicorn>=21.0",
 ]
 
