@@ -11,8 +11,8 @@ import itertools
 import json
 import logging
 import os
+import queue
 import threading
-import time
 from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
@@ -24,6 +24,7 @@ from phishwatch.config import Config
 from phishwatch.core.certstream_monitor import CertStreamMonitor
 from phishwatch.core.domain_analyzer import DomainAnalyzer
 from phishwatch.core.ics_iot_detector import ICSIoTDetector
+from phishwatch.core.names import registered
 from phishwatch.core.opensquat_integration import OpenSquatIntegration
 from phishwatch.core.threat_classifier import ThreatClassifier
 
@@ -49,7 +50,8 @@ class PhishWatch:
 
         # Your own brands, and every word a name must contain to be looked at
         self.brands: List[str] = list(self.cfg.BRANDS)
-        self.words: List[str] = list(dict.fromkeys(self.cfg.DEFAULT_WATCHLIST + self.brands))
+        built_in = self.cfg.DEFAULT_WATCHLIST if self.cfg.BUILT_IN_WORDS else []
+        self.words: List[str] = list(dict.fromkeys(built_in + self.brands))
 
         # Engines
         self.analyzer = DomainAnalyzer(self.brands)
@@ -58,6 +60,7 @@ class PhishWatch:
         self.certstream = CertStreamMonitor(
             url=self.cfg.CERTSTREAM_URL,
             keywords=self.words,
+            own=self.brands,
         )
         self.opensquat = OpenSquatIntegration(keywords=self.words)
 
@@ -65,7 +68,8 @@ class PhishWatch:
         self.detections: List[Dict] = []
         self._ids = itertools.count(1)
         self.monitoring = False
-        self._opensquat_thread: Optional[threading.Thread] = None
+        self._over = threading.Event()               # set when this round of monitoring ends
+        self._to_look_up: queue.Queue = queue.Queue(maxsize=1000)
         self._lock = threading.Lock()
 
         # Counters
@@ -94,6 +98,7 @@ class PhishWatch:
                 "app": self.cfg.APP_NAME,
                 "version": __version__,
                 "monitoring": self.monitoring,
+                "certificates": self.certstream.status(),
                 "stats": self._calc_stats(),
             })
 
@@ -125,9 +130,7 @@ class PhishWatch:
             domain = data.get("domain", "").strip()
             if not domain:
                 return jsonify({"error": "domain required"}), 400
-            analysis = self.analyzer.analyze(domain)
-            ics_det = self.ics_detector.analyze(domain)
-            score = self.classifier.calculate_risk(domain, analysis, ics_det)
+            score, analysis, ics_det = self._score(domain)
             report = self.classifier.report(domain, analysis, score, ics_det)
             return jsonify(report)
 
@@ -207,13 +210,11 @@ class PhishWatch:
     def _start_monitoring(self):
         self.monitoring = True
         self.stats["monitoring"] = True
+        self._over = over = threading.Event()
 
-        # CertStream
-        self.certstream.start(self._on_domain_found)
-
-        # OpenSquat
-        self._opensquat_thread = threading.Thread(target=self._opensquat_loop, daemon=True)
-        self._opensquat_thread.start()
+        for work in [self._look_up_loop] * 4 + [self._opensquat_loop]:
+            threading.Thread(target=work, args=(over,), daemon=True).start()
+        self.certstream.start(self._on_certificate_name)
 
         self.socketio.emit("stats_update", self._calc_stats())
         logger.info("Monitoring started")
@@ -221,47 +222,59 @@ class PhishWatch:
     def _stop_monitoring(self):
         self.monitoring = False
         self.stats["monitoring"] = False
+        self._over.set()
         self.certstream.stop()
         self.socketio.emit("stats_update", self._calc_stats())
         logger.info("Monitoring stopped")
 
-    def _opensquat_loop(self):
-        while self.monitoring:
+    def _opensquat_loop(self, over: threading.Event):
+        while not over.is_set():
             try:
-                results = self.opensquat.scan()
-                for r in results:
-                    if self.monitoring:
+                for r in self.opensquat.scan():
+                    if not over.is_set():
                         self._on_domain_found(r["domain"], {"source": "openSquat"})
             except Exception as exc:
                 logger.error("openSquat loop error: %s", exc)
-            # Sleep in small increments so we can stop quickly
-            for _ in range(self.cfg.OPENSQUAT_SCAN_INTERVAL):
-                if not self.monitoring:
-                    break
-                time.sleep(1)
+            over.wait(self.cfg.OPENSQUAT_SCAN_INTERVAL)
+
+    def _on_certificate_name(self, domain: str, metadata: Dict) -> None:
+        """
+        Called while the certificates are read, dozens of times a second, so nothing here may wait.
+        Most names score too low whatever DNS says. The others are looked up beside the reading.
+        """
+        if self._score(domain, look_up=False)[0] >= self.cfg.MEDIUM_THRESHOLD:
+            self._to_look_up.put((domain, metadata))
+
+    def _look_up_loop(self, over: threading.Event):
+        while not over.is_set():
+            try:
+                self._on_domain_found(*self._to_look_up.get(timeout=1))
+            except queue.Empty:
+                pass
+
+    def _score(self, domain: str, look_up: bool = True):
+        analysis = self.analyzer.analyze(domain, look_up)
+        ics_det = self.ics_detector.analyze(domain)
+        return self.classifier.calculate_risk(domain, analysis, ics_det), analysis, ics_det
 
     def _on_domain_found(self, domain: str, metadata: Dict) -> None:
-        """Callback when a suspicious domain is detected."""
-        # One certificate goes to several logs, and the openSquat feed is read again and again
-        if any(d["domain"] == domain for d in self.detections):
-            return
+        """Scores a name, and lists it when the score is high enough."""
         try:
-            analysis = self.analyzer.analyze(domain)
-            ics_det = self.ics_detector.analyze(domain)
-            score = self.classifier.calculate_risk(domain, analysis, ics_det)
-
+            score, analysis, ics_det = self._score(domain)
             if score < self.cfg.MEDIUM_THRESHOLD:
                 return  # Skip low-risk
 
+            under = registered(domain)
             level = self.classifier.classify(score)
             detection = {
                 "id": next(self._ids),
                 "domain": domain,
+                "registered": under,
                 "readable": analysis["readable"],
                 "risk_score": score,
                 "threat_level": level,
                 "color": self.classifier.color(score),
-                "source": metadata.get("source", "CertStream"),
+                "source": metadata.get("source", "Certificates"),
                 "log": metadata.get("log", ""),
                 "timestamp": datetime.now(timezone.utc).isoformat(),
                 "similarity": analysis.get("similarity", {}),
@@ -281,6 +294,9 @@ class PhishWatch:
             }
 
             with self._lock:
+                # one domain is listed once. Its other names get certificates too, in several logs
+                if any(d["registered"] == under for d in self.detections):
+                    return
                 self.detections.insert(0, detection)
                 if len(self.detections) > self.cfg.MAX_DETECTIONS:
                     self.detections = self.detections[: self.cfg.MAX_DETECTIONS]
@@ -300,7 +316,7 @@ class PhishWatch:
     def _watch(self, words: List[str], brands: List[str]) -> None:
         """Give the new words to both sources, and the brands among them to the scoring."""
         self.words, self.brands = list(dict.fromkeys(words)), list(dict.fromkeys(brands))
-        self.certstream.update_keywords(self.words)
+        self.certstream.update_keywords(self.words, self.brands)
         self.opensquat.keywords = self.words
         self.analyzer.own_brands = self.brands
 
@@ -310,7 +326,8 @@ class PhishWatch:
             levels = ("LOW", "MINIMAL") if risk == "low" else (risk.upper(),)
             result = [d for d in result if d["threat_level"] in levels]
         if source != "all":
-            result = [d for d in result if d["source"].lower() == source.lower()]
+            wanted = source.lower().replace("certstream", "certificates")  # its name before 2.2
+            result = [d for d in result if d["source"].lower() == wanted]
         if ics_only:
             result = [d for d in result if d.get("ics_targeted")]
         return result

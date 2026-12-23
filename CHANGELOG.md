@@ -1,7 +1,18 @@
 # Changelog
 
-## Unreleased
+## 2.2.0, 23 December 2026
 
+The public CertStream server accepts a connection and sends nothing any more, so the earlier versions found no name on a new certificate. This one reads the certificate logs itself.
+
+- Reads five public logs, seconds after a certificate is written there. `CERTSTREAM_URL` is empty now. Set it to listen to a CertStream server instead
+- The dashboard and `/api/v2/status` say how many certificates were read, when the latest was logged, and when the logs do not answer
+- A word of four letters or fewer counts only when it stands alone. abb was found in rabbit and in long random names, and filled the list
+- The addresses under which the large clouds run their own services are left out. They made up most of what was found
+- A domain is listed once, with the first of its names that is found
+- `BUILT_IN_WORDS=off` watches your own brands alone
+- DNS is asked only about names whose score can reach the list, and the reading no longer waits for its answer
+- The container starts again. The web server it asks for has dropped the kind of worker it named, so it stopped at once
+- The source of these names is called Certificates in the dashboard, the API and the export. The filter still takes `certstream`
 - 33 watched names, among them telegram, fedex and outlook, are scored as brands. They were watched before, but a name that imitated one seldom reached 50. Names that are everyday words as well, such as target and visa, stay plain words
 - stackoverflow, mitsubishi, aveva and ge-digital are watched too. The tool knew them as brands and never looked for them
 - Your own brand is scored like the built-in ones. A word added through the API was watched before, but its look-alikes got none of the 35 points of a brand, so nearly all of them stayed under 50 and were never shown. Set `BRANDS`, add the word through the API, or give `--brand` to `phishwatch analyze`

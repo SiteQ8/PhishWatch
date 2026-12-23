@@ -5,7 +5,7 @@ Maps findings to MITRE ATT&CK for ICS framework.
 """
 
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, List, Optional
 
 from phishwatch.config import Config
@@ -146,7 +146,7 @@ class ThreatClassifier:
             "risk_score": score,
             "threat_level": level,
             "color": self.color(score),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "recommendations": self._recommendations(level, analysis),
             "summary": self._summary(domain, score, analysis),
         }

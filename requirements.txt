@@ -9,7 +9,6 @@ psutil>=5.9
 
 # Production
 gunicorn>=21.0
-eventlet>=0.40.3
 
 # Dev / Testing
 pytest>=7.4

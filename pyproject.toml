@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "phishwatch"
-version = "2.1.0"
+version = "2.2.0"
 description = "Finds look-alike names in the public certificate logs and gives each one a risk score"
 readme = "README.md"
 license = {text = "MIT"}
@@ -41,7 +41,6 @@ dependencies = [
     "dnspython>=2.4",
     "requests>=2.31",
     "Levenshtein>=0.21",
-    "eventlet>=0.40.3",
     "gunicorn>=21.0",
 ]
 

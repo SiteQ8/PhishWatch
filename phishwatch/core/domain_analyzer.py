@@ -9,10 +9,11 @@ import math
 import re
 import socket
 from collections import Counter
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Dict, Iterable, List
 
 from phishwatch.config import Config
+from phishwatch.core.names import carries, is_own_site
 
 logger = logging.getLogger(__name__)
 
@@ -78,12 +79,17 @@ class DomainAnalyzer:
         """The name with its look-alike letters turned into the plain ones they pass for."""
         return "".join(cls.HOMOGRAPH_MAP.get(ch, ch) for ch in cls.readable(domain).lower())
 
-    def analyze(self, domain: str) -> Dict:
-        """Full analysis pipeline for a domain."""
+    def analyze(self, domain: str, look_up: bool = True) -> Dict:
+        """
+        Full analysis pipeline for a domain.
+
+        look_up: ask DNS for its address. Without it the name is taken as one that does not resolve,
+        which gives it the highest score that DNS could.
+        """
         result: Dict = {
             "domain": domain,
             "readable": self.readable(domain),
-            "timestamp": datetime.utcnow().isoformat() + "Z",
+            "timestamp": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "risk_factors": [],
             "similarity": {},
             "entropy": 0.0,
@@ -95,7 +101,9 @@ class DomainAnalyzer:
             result["similarity"] = self._similarity_analysis(plain)
             result["entropy"] = self._shannon_entropy(plain.split(".")[0])
             result["risk_factors"] = self._pattern_analysis(plain)
-            result["technical"] = self._technical_analysis(domain)
+            result["technical"] = {"dns_resolved": False}
+            if look_up:
+                result["technical"] = self._technical_analysis(domain)
             result["homograph"] = self._homograph_check(self.readable(domain))
         except Exception as exc:
             logger.error("Analysis error for %s: %s", domain, exc)
@@ -109,9 +117,13 @@ class DomainAnalyzer:
         dl = domain.lower()
         best = {"target": "", "score": 0, "distance": 999, "typosquat": False}
 
+        if is_own_site(dl):
+            return best
         for brand in self.KNOWN_BRANDS + self.own_brands:
-            if brand not in dl or f".{dl}".endswith(f".{brand}.com"):
-                continue  # not there, or the brand's own site
+            if not carries(dl, brand, own=brand in self.own_brands):
+                continue
+            if f".{dl}".endswith(f".{brand}.com"):
+                continue  # the brand's own site
             dist = self._levenshtein(brand, dl.split(".")[0])
             typo = self._is_typosquat(brand, dl)
             score = max(0, 100 - dist * 8)

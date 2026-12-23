@@ -29,11 +29,10 @@ With Docker, which also installs [openSquat](https://github.com/atenreiro/opensq
 BRANDS=yourbrand docker compose up -d
 ```
 
-PhishWatch listens to the public CertStream server. When that server does not answer, [Tayyar](https://github.com/SiteQ8/Tayyar) reads the logs on your own machine and sends them on in the same form:
+PhishWatch reads the public certificate logs itself, and the dashboard shows how many certificates it has read and when the latest was logged. Beside your brand it watches 90 words of its own, such as the brands that are imitated most. To watch your brand alone:
 
 ```bash
-npx github:SiteQ8/Tayyar serve
-CERTSTREAM_URL=ws://127.0.0.1:4000/ BRANDS=yourbrand phishwatch serve
+BRANDS=yourbrand BUILT_IN_WORDS=off phishwatch serve
 ```
 
 ## Check one name
@@ -66,8 +65,19 @@ The name is looked up once in DNS. Nothing else is sent to it.
 
 | Source | What it gives | Needs |
 |---|---|---|
-| CertStream | Every new certificate, as it reaches the public logs. A name is looked at when it contains one of your brands or one of 90 built-in words, 25 of them industrial | A CertStream server, set in `CERTSTREAM_URL` |
+| Certificate logs | The names on new certificates, seconds after they are logged. A name is looked at when it carries one of your brands or one of the 90 built-in words, 25 of them industrial | Nothing |
 | openSquat | Newly registered names that match the same words, every 30 minutes | openSquat on the machine, set in `OPENSQUAT_PATH`. Without it this source stays empty |
+
+Five logs are read: Sycamore, Willow, Tuscolo, Gouda and Eszigno. They [publish the names alone](https://github.com/FiloSottile/sunlight/blob/main/names-tiles.md), 256 certificates to a file of about 6 KB, so an hour of reading is about 110 MB. In a minute that I measured on 23 December 2026 they held 96% of the new certificates. When one of them is gone, the next log that publishes its names takes its place.
+
+To take the certificates from a CertStream server in place of the logs, such as [Tayyar](https://github.com/SiteQ8/Tayyar) on your own machine, set its address in `CERTSTREAM_URL`.
+
+What is listed, and what is not:
+
+- A word of five letters or more counts wherever it stands. A shorter one, such as abb or dhl, counts only between dots, hyphens and digits, because abb is also in rabbit. A short brand of your own counts too where a word begins or ends with it.
+- A domain is listed once, with the first of its names that is found. On a shared host such as pages.dev, every customer counts as a domain.
+- The addresses under which the large clouds run their own services are left out. They get certificates every minute, and aws in one of them is no imitation.
+- DNS is asked only about names whose score can reach the list.
 
 ## What goes into the score
 
@@ -92,8 +102,8 @@ The scores of the names on [the site](https://siteq8.github.io/PhishWatch/) are 
 
 | Method | Path | What it does |
 |---|---|---|
-| `GET` | `/api/v2/status` | State of the monitor and its counters |
-| `GET` | `/api/v2/detections` | Detections, filtered by `risk`, `source`, `ics_only` and `limit` (1000 at most) |
+| `GET` | `/api/v2/status` | State of the monitor, how many certificates it has read, and its counters |
+| `GET` | `/api/v2/detections` | Detections, filtered by `risk`, `source` (`certificates` or `opensquat`), `ics_only` and `limit` (1000 at most) |
 | `POST` | `/api/v2/start`, `/api/v2/stop` | Starts and stops the monitor |
 | `POST` | `/api/v2/analyze` | Scores one name |
 | `GET` `POST` `DELETE` | `/api/v2/keywords` | The watched words. One that you add is scored as your brand, until the next restart |
@@ -111,7 +121,8 @@ curl -X POST http://localhost:5000/api/v2/analyze \
 |---|---|---|
 | `SECRET_KEY` | a development key | Set your own before anyone else can reach the dashboard |
 | `BRANDS` | none | Your own brands, with commas between them, watched and scored like the built-in ones |
-| `CERTSTREAM_URL` | `wss://certstream.calidog.io/` | The CertStream server to listen to |
+| `BUILT_IN_WORDS` | `on` | `off` watches your own brands alone |
+| `CERTSTREAM_URL` | none | A CertStream server to listen to in place of the public logs |
 | `OPENSQUAT_PATH` | `/opt/opensquat/opensquat.py` | Where openSquat is installed |
 | `OPENSQUAT_SCAN_INTERVAL` | `1800` | Seconds between two openSquat scans |
 | `CRITICAL_THRESHOLD` | `90` | Lowest score that counts as critical |
@@ -125,11 +136,11 @@ With Docker, copy `.env.example` to `.env` and change the values there.
 ## Limits
 
 - A swapped letter such as d4zza for dazza is not caught, because a name is only compared with a brand it carries in full.
-- A word counts wherever it stands. The industrial word cip is in recipes, so a harmless name can get points it did not earn.
+- A word can be a brand and something else as well. Emerson makes control systems and is also a family name, so a harmless name can get points it did not earn.
 - Only the .com of a brand counts as its own. The other names a brand owns are scored like any other name.
 - Detections stay in memory and are gone after a restart. Export them first.
 - The dashboard has no sign-in and listens on every address of the machine. Keep it on a network you trust, or behind a proxy that asks for a sign-in.
-- When the CertStream server does not answer, the dashboard still says Monitoring and finds nothing. The log of the server shows the error.
+- When no log answers for a minute, the dashboard says so and PhishWatch keeps trying. What is issued in the meantime is read once a log answers again, unless it has moved on by more than 256,000 certificates.
 - A score is a hint for an analyst. It is not proof that a site is fraudulent.
 
 ## Tests

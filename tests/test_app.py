@@ -143,3 +143,40 @@ def test_the_dashboard_loads_nothing_from_outside():
     files = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', page)
     assert files and all(f.startswith("/static/") for f in files), files
     assert [f for f in files if client.get(f).status_code != 200] == []
+
+
+def test_a_domain_is_listed_once_with_the_first_of_its_names():
+    pw = listening()
+    for name in ("login.paypal-verify-account.tk", "secure.paypal-verify-account.tk"):
+        pw.certstream._process(message(name))
+    assert [d["domain"] for d in pw.detections] == ["login.paypal-verify-account.tk"]
+    assert pw.detections[0]["registered"] == "paypal-verify-account.tk"
+
+
+def test_dns_is_asked_beside_the_reading_and_only_for_names_that_can_reach_the_list():
+    pw = PhishWatch()
+    pw.certstream._callback = pw._on_certificate_name
+    pw.certstream._process(message("paypal-secure-login-verify-account.tk", "paypal-shop.example"))
+    assert pw.detections == []
+    assert pw._to_look_up.qsize() == 1
+    pw._on_domain_found(*pw._to_look_up.get())
+    assert [d["domain"] for d in pw.detections] == ["paypal-secure-login-verify-account.tk"]
+
+
+def test_the_status_says_how_much_was_read_and_whether_it_is_silent():
+    pw = listening()
+    pw.certstream._process(message("garden.example"))
+    ask = lambda: pw.app.test_client().get("/api/v2/status").get_json()["certificates"]  # noqa: E731
+    assert ask() == {"read": 1, "latest": "2025-12-22T10:40:00Z", "silent": False}
+    pw.certstream._running, pw.certstream._heard = True, 0.0
+    assert ask()["silent"] is True
+
+
+def test_the_built_in_words_can_be_left_out():
+    class Mine(Config):
+        BRANDS, BUILT_IN_WORDS = ["dazza"], False
+
+    pw = PhishWatch(Mine())
+    assert pw.words == ["dazza"]
+    assert not pw.certstream._is_interesting("paypal-login.example")
+    assert pw.certstream._is_interesting("dazza-login.example")

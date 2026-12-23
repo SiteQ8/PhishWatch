@@ -67,6 +67,7 @@ a { color: inherit; text-underline-offset: .28em; }
 
 .sidebar__status { padding: 20px; }
 .status-badge { margin-bottom: 10px; color: var(--on-soft); }
+.status-badge p { margin: 4px 0 0; font-size: .875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
 .status-dot { display: none; }
 .btn-monitor {
     width: 100%;

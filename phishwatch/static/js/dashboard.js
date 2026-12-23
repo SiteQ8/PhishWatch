@@ -16,6 +16,7 @@ class PhishWatchDashboard {
         this.bindSocket();
         this.initCharts();
         this.fetchStatus();
+        setInterval(() => { if (this.monitoring) this.fetchReading(); }, 2000);
     }
 
     bindUI() {
@@ -67,6 +68,7 @@ class PhishWatchDashboard {
             const data = await res.json();
             this.monitoring = data.active;
             this.updateMonitorUI();
+            this.fetchReading();
         } catch (err) { console.error('Toggle error:', err); }
     }
 
@@ -187,7 +189,7 @@ class PhishWatchDashboard {
                 <div>
                     <div style="font-family:var(--font-mono); font-size:1.05rem; color:var(--text-0); overflow-wrap:anywhere">${this.esc(d.domain)}</div>
                     ${this.readsAs(d.domain, d.readable, d.homograph?.chars)}
-                    <div style="font-size:0.82rem; color:var(--text-2)">${this.level(d.threat_level)}, from ${d.source}, ${new Date(d.timestamp).toLocaleString('en-GB')}</div>
+                    <div style="font-size:0.82rem; color:var(--text-2)">${this.level(d.threat_level)}, from ${d.source === 'Certificates' ? 'a certificate' : d.source}, ${new Date(d.timestamp).toLocaleString('en-GB')}</div>
                 </div>
             </div>
             <div class="detail-grid" style="margin-top:1rem">
@@ -296,6 +298,17 @@ class PhishWatchDashboard {
         toast.innerHTML = `<div class="toast__title">${this.level(d.threat_level)} risk</div><div class="toast__domain">${this.esc(d.domain)}</div><div class="toast__score">${d.risk_score} of 100${d.similarity?.target ? ', imitates ' + this.brand(d.similarity.target) : ''}</div>`;
         container.appendChild(toast);
         setTimeout(() => toast.remove(), 6000);
+    }
+
+    // How much has been read, so that a quiet list is not mistaken for a program that has stopped
+    async fetchReading() {
+        let c;
+        try { c = (await (await fetch('/api/v2/status')).json()).certificates; } catch { return; }
+        const line = document.getElementById('statusRead');
+        line.hidden = !this.monitoring;
+        line.textContent = c.silent ? 'The certificate logs do not answer. It keeps trying.'
+            : c.read ? `${c.read.toLocaleString('en-GB')} certificates read, the latest from ${new Date(c.latest).toLocaleTimeString('en-GB')}`
+            : 'Connecting to the certificate logs';
     }
 
     async fetchStatus() {

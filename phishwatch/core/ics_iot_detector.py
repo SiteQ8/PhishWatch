@@ -7,12 +7,12 @@ Maps detections to MITRE ATT&CK for ICS where applicable.
 """
 
 import logging
-import re
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Dict, List, Optional, Tuple
 
 from phishwatch.config import Config
+from phishwatch.core.names import SHORT, carries
 
 logger = logging.getLogger(__name__)
 
@@ -111,13 +111,6 @@ class ICSIoTDetector:
             ICSCategory.FIRMWARE: ["firmware", "update-portal", "device-update", "ota-update"],
         }
 
-        # Pre-compile patterns for speed
-        self._patterns = {
-            term: re.compile(re.escape(term.replace("-", r"[\-_.]?")), re.IGNORECASE)
-            for group in [self.vendors, self.protocols, self.ics_terms, self.iot_terms]
-            for term in group
-        }
-
     # ── Public API ────────────────────────────────────────────────────────
 
     def analyze(self, domain: str) -> ICSDetection:
@@ -196,12 +189,14 @@ class ICSIoTDetector:
     # ── Internals ─────────────────────────────────────────────────────────
 
     def _match_group(self, normalised: str, terms: List[str]) -> List[str]:
-        hits = []
-        for term in terms:
-            clean = term.replace("-", "")
-            if clean in normalised.replace("-", ""):
-                hits.append(term)
-        return hits
+        joined = normalised.replace("-", "")
+
+        def there(term: str) -> bool:
+            if len(term) <= SHORT:
+                return carries(normalised, term)
+            return term.replace("-", "") in joined
+
+        return [term for term in terms if there(term)]
 
     def _categorise(self, det: ICSDetection) -> ICSCategory:
         all_hits = det.matched_vendors + det.matched_protocols + det.matched_terms

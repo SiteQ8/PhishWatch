@@ -4,7 +4,7 @@ Central configuration management for all components.
 """
 
 import os
-from typing import Dict, List
+from typing import Dict, List, Tuple
 
 
 class Config:
@@ -16,8 +16,8 @@ class Config:
     # Name the API gives in /api/v2/status
     APP_NAME = "PhishWatch"
 
-    # CertStream
-    CERTSTREAM_URL = os.environ.get("CERTSTREAM_URL", "wss://certstream.calidog.io/")
+    # A CertStream server to listen to. Empty: PhishWatch reads the public certificate logs itself
+    CERTSTREAM_URL = os.environ.get("CERTSTREAM_URL", "")
 
     # OpenSquat
     OPENSQUAT_SCAN_INTERVAL = int(os.environ.get("OPENSQUAT_SCAN_INTERVAL", 1800))
@@ -35,11 +35,14 @@ class Config:
         b.strip().lower() for b in os.environ.get("BRANDS", "").split(",") if b.strip()
     ]
 
+    # off: only your own brands are watched, and not the words below
+    BUILT_IN_WORDS = os.environ.get("BUILT_IN_WORDS", "on").lower() not in ("off", "0", "false")
+
     # Logging
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
     LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 
-    # Words a name in the certificate stream must contain to be looked at
+    # Words a name on a new certificate must carry to be looked at
     DEFAULT_WATCHLIST: List[str] = [
         # Major tech / cloud
         "paypal", "microsoft", "google", "amazon", "apple",
@@ -71,6 +74,28 @@ class Config:
         "factorytalk", "wincc", "codesys", "scada", "modbus",
         "bacnet", "profinet", "mqtt",
     ]
+
+    # Addresses under which the large clouds put their own services. They get certificates every
+    # minute, and a name such as aws or azure in them is not an imitation
+    OWN_SITES: Tuple[str, ...] = (
+        ".amazonaws.com", ".amazonaws.com.cn", ".aws.dev", ".on.aws", ".a2z.com", ".a2z.eu",
+        ".a2z.org.cn", ".amazonwebservices.eu", ".amazonwebservices.com.cn", ".azure.com",
+        ".microsoft-int.com", ".cloudflarestorage.com", ".cloudflaressl.com", ".siemens.cloud",
+    )
+
+    # Hosts where every customer gets a name of his own under one domain
+    SHARED_HOSTS: Tuple[str, ...] = (
+        "pages.dev", "workers.dev", "r2.dev", "vercel.app", "netlify.app", "web.app",
+        "firebaseapp.com", "github.io", "gitlab.io", "azurewebsites.net", "azurecontainerapps.io",
+        "herokuapp.com", "onrender.com", "fly.dev", "surge.sh", "webflow.io", "wixsite.com",
+        "weebly.com", "blogspot.com", "wordpress.com", "myshopify.com", "ngrok.io",
+        "ngrok-free.app", "trycloudflare.com", "duckdns.org", "ddns.net", "sslip.io", "nip.io",
+    )
+
+    # Endings of two parts, such as .com.kw
+    SECOND_LEVELS: Tuple[str, ...] = (
+        "com", "co", "net", "org", "gov", "edu", "ac", "mil", "sch", "ind",
+    )
 
     # Endings that phishing names favour
     SUSPICIOUS_TLDS: List[str] = [

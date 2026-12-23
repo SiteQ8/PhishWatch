@@ -44,6 +44,7 @@
                 <div class="status-badge" id="statusBadge">
                     <span class="status-dot" id="statusDot"></span>
                     <span id="statusLabel">Not monitoring</span>
+                    <p id="statusRead" hidden></p>
                 </div>
                 <button class="btn-monitor" id="toggleMonitor">Start monitoring</button>
             </div>
@@ -92,7 +93,7 @@
                                 </select>
                                 <select id="filterSource" class="select-sm" aria-label="Source">
                                     <option value="all">All sources</option>
-                                    <option value="certstream">CertStream</option>
+                                    <option value="certificates">Certificates</option>
                                     <option value="opensquat">openSquat</option>
                                 </select>
                             </div>

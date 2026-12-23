@@ -34,4 +34,5 @@ EXPOSE 5000
 
 HEALTHCHECK --interval=30s --timeout=5s CMD curl -f http://127.0.0.1:5000/api/v2/status || exit 1
 
-CMD ["gunicorn", "--worker-class", "eventlet", "-w", "1", "--bind", "0.0.0.0:5000", "phishwatch.app:app"]
+# one worker, because what is found is kept in its memory. An open dashboard holds one thread
+CMD ["gunicorn", "-w", "1", "--threads", "100", "--bind", "0.0.0.0:5000", "phishwatch.app:app"]
