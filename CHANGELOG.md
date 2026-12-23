@@ -4,6 +4,7 @@
 
 - Your own brand is scored like the built-in ones. A word added through the API was watched before, but its look-alikes got none of the 35 points of a brand, so nearly all of them stayed under 50 and were never shown. Set `BRANDS`, add the word through the API, or give `--brand` to `phishwatch analyze`
 - openSquat looks for a word added through the API too, and a word added to one dashboard stays in it
+- A name that the logs hold in its `xn--` form is also shown as the eye reads it, with the look-alike letters named and marked. The dashboard said only that there was one
 - The advice under a score starts with checking the name, because a score proves nothing by itself
 - The dashboard and the command line give the level, the brand and the words found in plain English
 - An empty dashboard says that nothing has been found yet, and a failed check says that the server gave no score. It showed "undefined" before

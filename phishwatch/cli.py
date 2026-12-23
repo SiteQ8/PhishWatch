@@ -65,6 +65,10 @@ def main():
             print("  PhishWatch")
             print(f"{'='*60}")
             print(f"  Domain:       {args.domain}")
+            if report["readable"] != args.domain:
+                print(f"  Reads as:     {report['readable']}")
+            for odd, plain in report["lookalikes"].items():
+                print(f"  Look-alike:   {odd} (U+{ord(odd):04X}) stands for {plain}")
             print(f"  Score:        {score} of 100")
             print(f"  Level:        {report['threat_level'].capitalize()}")
             print(f"  Imitates:     {analysis.get('similarity', {}).get('target') or 'no brand'}")

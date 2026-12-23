@@ -186,6 +186,7 @@ class PhishWatchDashboard {
                 <div class="result-score" style="border:3px solid ${d.color || '#6b7280'}; color:${d.color || '#6b7280'}">${d.risk_score}</div>
                 <div>
                     <div style="font-family:var(--font-mono); font-size:1.05rem; color:var(--text-0); word-break:break-all">${this.esc(d.domain)}</div>
+                    ${this.readsAs(d.domain, d.readable, d.homograph?.chars)}
                     <div style="font-size:0.82rem; color:var(--text-2)">${this.level(d.threat_level)}, from ${d.source}, ${new Date(d.timestamp).toLocaleString('en-GB')}</div>
                 </div>
             </div>
@@ -194,7 +195,7 @@ class PhishWatchDashboard {
                 <div class="detail-item"><label>Likeness</label><span>${d.similarity?.score || 0}%</span></div>
                 <div class="detail-item"><label>Entropy</label><span class="mono">${(d.entropy || 0).toFixed(2)}</span></div>
                 <div class="detail-item"><label>IP address</label><span class="mono">${d.ip_address || 'No answer in DNS'}</span></div>
-                <div class="detail-item"><label>Look-alike letters</label><span>${d.homograph?.detected ? 'Yes' : 'No'}</span></div>
+                <div class="detail-item"><label>Look-alike letters</label><span>${this.lookalikes(d.homograph?.chars) || 'None'}</span></div>
                 <div class="detail-item"><label>Log</label><span>${this.esc(d.log) || 'None'}</span></div>
             </div>
             ${icsSection}
@@ -233,6 +234,7 @@ class PhishWatchDashboard {
                     <div class="result-score" style="border:3px solid ${data.color}; color:${data.color}">${data.risk_score}</div>
                     <div>
                         <div style="font-family:var(--font-mono); font-size:1.1rem; color:var(--text-0)">${this.esc(domain)}</div>
+                        ${this.readsAs(domain, data.readable, data.lookalikes)}
                         <div style="color:var(--text-2)">${this.level(data.threat_level)} risk</div>
                     </div>
                 </div>
@@ -311,6 +313,16 @@ class PhishWatchDashboard {
         return b ? spelt[b] || b[0].toUpperCase() + b.slice(1) : '';
     }
     imitates(d) { const b = this.brand(d.similarity?.target); return b ? `Imitates ${b}` : 'No brand'; }
+    // a coded name as the eye would read it, with the letters that are not what they seem marked
+    readsAs(domain, readable, chars) {
+        if (!readable || (readable === domain && !Object.keys(chars || {}).length)) return '';
+        const letters = [...readable].map(c => c in (chars || {}) ? `<mark>${this.esc(c)}</mark>` : this.esc(c)).join('');
+        return `<div class="reads">Reads as <span class="mono">${letters}</span></div>`;
+    }
+    lookalikes(chars) {
+        const code = c => 'U+' + c.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
+        return Object.entries(chars || {}).map(([odd, plain]) => `${this.esc(odd)} (${code(odd)}) for ${this.esc(plain)}`).join(', ');
+    }
     // what the analyzer writes for the score, in the words of the page
     factor(f) { return f.replace(/^Suspicious keyword: /, 'the word ').replace(/^Suspicious TLD: /, 'the ending ').replace('Excessive', 'many').replace('Unusually long domain', 'a very long name').replace(/^High entropy/, 'random letters'); }
     level(l) { return l ? l[0] + l.slice(1).toLowerCase() : ''; }

@@ -104,6 +104,19 @@ def test_your_brands_can_stand_in_the_settings():
     assert run.stdout.strip() == f"{both} [True, True] {both}", run.stderr
 
 
+def test_a_coded_name_is_given_as_the_eye_reads_it():
+    pw = listening()
+    seen = "p\u0430ypal-login-verify.example"
+    coded = seen.encode("idna").decode()
+    assert coded.startswith("xn--pypal-login-verify-")
+    pw.certstream._process(message(coded))
+    found = pw.detections[0]
+    assert (found["domain"], found["readable"]) == (coded, seen)
+    assert found["homograph"]["chars"] == {"\u0430": "a"}
+    checked = pw.app.test_client().post("/api/v2/analyze", json={"domain": coded}).get_json()
+    assert (checked["readable"], checked["lookalikes"]) == (seen, {"\u0430": "a"})
+
+
 def test_ids_stay_apart_when_the_list_is_full():
     class Small(Config):
         MAX_DETECTIONS = 2

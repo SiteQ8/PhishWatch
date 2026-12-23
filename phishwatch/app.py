@@ -257,6 +257,7 @@ class PhishWatch:
             detection = {
                 "id": next(self._ids),
                 "domain": domain,
+                "readable": analysis["readable"],
                 "risk_score": score,
                 "threat_level": level,
                 "color": self.classifier.color(score),

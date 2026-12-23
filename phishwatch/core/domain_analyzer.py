@@ -74,6 +74,7 @@ class DomainAnalyzer:
         """Full analysis pipeline for a domain."""
         result: Dict = {
             "domain": domain,
+            "readable": self.readable(domain),
             "timestamp": datetime.utcnow().isoformat() + "Z",
             "risk_factors": [],
             "similarity": {},

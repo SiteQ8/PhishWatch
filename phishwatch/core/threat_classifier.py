@@ -141,6 +141,8 @@ class ThreatClassifier:
         level = self.classify(score)
         rpt = {
             "domain": domain,
+            "readable": analysis.get("readable", domain),
+            "lookalikes": analysis.get("homograph", {}).get("chars", {}),
             "risk_score": score,
             "threat_level": level,
             "color": self.color(score),

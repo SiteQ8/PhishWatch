@@ -209,6 +209,8 @@ a { color: var(--accent); text-underline-offset: .28em; }
 .analyze-form .btn { min-height: 48px; }
 .analyze-result { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .analyze-result.hidden { display: none; }
+.reads { margin-top: 2px; color: var(--text-1); overflow-wrap: anywhere; }
+.reads mark { background: var(--critical); color: var(--ground); font-weight: 700; padding: 0 .15em; }
 .result-header { display: flex; align-items: center; gap: 16px; }
 .result-score { display: grid; place-items: center; flex-shrink: 0; width: 64px; height: 64px; border-radius: 50%; font-weight: 600; font-size: 1.375rem; }
 .result-sections { display: grid; gap: 18px; }
