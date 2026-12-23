@@ -66,7 +66,7 @@ The name is looked up once in DNS. Nothing else is sent to it.
 
 | Source | What it gives | Needs |
 |---|---|---|
-| CertStream | Every new certificate, as it reaches the public logs. A name is looked at when it contains one of your brands or one of 86 built-in words, 22 of them industrial | A CertStream server, set in `CERTSTREAM_URL` |
+| CertStream | Every new certificate, as it reaches the public logs. A name is looked at when it contains one of your brands or one of 90 built-in words, 25 of them industrial | A CertStream server, set in `CERTSTREAM_URL` |
 | openSquat | Newly registered names that match the same words, every 30 minutes | openSquat on the machine, set in `OPENSQUAT_PATH`. Without it this source stays empty |
 
 ## What goes into the score
@@ -75,7 +75,7 @@ Six parts add up to 100. Critical starts at 90, high at 70, medium at 50, and th
 
 | Part | Points | Where they come from |
 |---|---|---|
-| Brand in the name | 35 | One of your own brands, or of the 22 brands and 14 industrial vendors it knows, also when look-alike letters spell it. An industrial word without a brand gives 14 |
+| Brand in the name | 35 | One of your own brands, or of the 49 brands and 20 industrial names it knows, also when look-alike letters spell it. An industrial word without a brand gives 14 |
 | Words in the name | 25 | 5 for each of 28 words such as login, verify and account, and 3 for many hyphens, for many digits and for a very long name |
 | Ending of the name | 15 | 17 endings such as .tk, .top and .xyz |
 | Look-alike letters | 15 | 13 Cyrillic, Greek and Latin letters that pass for plain ones |

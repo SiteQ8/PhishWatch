@@ -125,3 +125,24 @@ def test_opensquat_output_is_read_as_it_is_documented(tmp_path):
     found = OpenSquatIntegration(str(tool), ["paypal", "okta"]).scan()
     assert [(r["domain"], r["keyword"], r["source"]) for r in found] == [
         ("paypal-login.top", "paypal", "openSquat"), ("okta-login.top", "okta", "openSquat")]
+
+
+def test_every_brand_it_knows_is_watched():
+    watched = Config.DEFAULT_WATCHLIST
+    assert [b for b in DomainAnalyzer.KNOWN_BRANDS if not any(w in b for w in watched)] == []
+
+
+@pytest.mark.parametrize("name", [
+    "telegram-login-verify-account.example",
+    "fedex-account-update-login.example",
+    "outlook-password-reset-verify.example",
+])
+def test_the_names_people_know_are_scored_as_brands(name):
+    points, analysis, _ = score(name)
+    assert analysis["similarity"]["target"] == name.split("-")[0]
+    assert points >= 50
+
+
+@pytest.mark.parametrize("name", ["target-practice-club.example", "economic-outlook-2027.example"])
+def test_an_everyday_word_alone_stays_out_of_sight(name):
+    assert score(name)[0] < 50

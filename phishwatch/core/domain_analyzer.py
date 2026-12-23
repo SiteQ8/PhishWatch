@@ -25,11 +25,19 @@ class DomainAnalyzer:
         "netflix", "dropbox", "adobe", "zoom", "linkedin", "twitter",
         "instagram", "whatsapp", "spotify", "github", "stackoverflow",
         "slack", "salesforce", "okta", "atlassian", "cloudflare",
+        "office365", "outlook", "onedrive", "sharepoint", "gmail", "icloud",
+        "telegram", "discord", "tiktok", "snapchat", "reddit", "twitch", "youtube",
+        "walmart", "shopify", "alibaba", "fedex", "usps", "dhl",
+        "wellsfargo", "bankofamerica", "citibank", "mastercard",
+        "venmo", "coinbase", "binance", "metamask",
         # ICS Vendors
         "siemens", "schneider", "rockwell", "honeywell", "abb",
         "emerson", "yokogawa", "mitsubishi", "omron", "beckhoff",
         "aveva", "wonderware", "factorytalk", "ge-digital",
+        "moxa", "advantech", "triconex", "foxboro", "wincc", "codesys",
     ]
+    # Watched names that are everyday words as well, such as target, square and visa, are left
+    # out of the list: as brands they would put too many harmless names in front of the analyst.
 
     SUSPICIOUS_KEYWORDS = [
         "login", "signin", "sign-in", "verify", "account", "update",

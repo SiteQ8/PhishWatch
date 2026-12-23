@@ -45,7 +45,7 @@ class Config:
         "paypal", "microsoft", "google", "amazon", "apple",
         "facebook", "meta", "netflix", "dropbox", "adobe",
         "zoom", "linkedin", "twitter", "instagram", "whatsapp",
-        "github", "slack", "salesforce", "okta", "atlassian",
+        "github", "stackoverflow", "slack", "salesforce", "okta", "atlassian",
         "cloudflare", "aws", "azure",
         # Financial
         "chase", "wellsfargo", "bankofamerica", "citibank",
@@ -65,7 +65,8 @@ class Config:
         "fedex", "ups", "usps", "dhl",
         # Industrial vendors and words
         "siemens", "schneider", "rockwell", "honeywell", "abb",
-        "emerson", "yokogawa", "omron", "beckhoff", "moxa",
+        "emerson", "yokogawa", "mitsubishi", "omron", "beckhoff", "moxa",
+        "aveva", "ge-digital",
         "advantech", "triconex", "foxboro", "wonderware",
         "factorytalk", "wincc", "codesys", "scada", "modbus",
         "bacnet", "profinet", "mqtt",

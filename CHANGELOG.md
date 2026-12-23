@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 33 watched names, among them telegram, fedex and outlook, are scored as brands. They were watched before, but a name that imitated one seldom reached 50. Names that are everyday words as well, such as target and visa, stay plain words
+- stackoverflow, mitsubishi, aveva and ge-digital are watched too. The tool knew them as brands and never looked for them
 - Your own brand is scored like the built-in ones. A word added through the API was watched before, but its look-alikes got none of the 35 points of a brand, so nearly all of them stayed under 50 and were never shown. Set `BRANDS`, add the word through the API, or give `--brand` to `phishwatch analyze`
 - openSquat looks for a word added through the API too, and a word added to one dashboard stays in it
 - A name that the logs hold in its `xn--` form is also shown as the eye reads it, with the look-alike letters named and marked. The dashboard said only that there was one
