@@ -64,7 +64,7 @@ The name is looked up once in DNS. Nothing else is sent to it.
 
 | Source | What it gives | Needs |
 |---|---|---|
-| CertStream | Every new certificate, as it reaches the public logs. A name is looked at when it contains one of 86 watched words, 22 of them industrial | A CertStream server, set in `CERTSTREAM_URL` |
+| CertStream | Every new certificate, as it reaches the public logs. A name is looked at when it contains one of your brands or one of 86 built-in words, 22 of them industrial | A CertStream server, set in `CERTSTREAM_URL` |
 | openSquat | Newly registered names that match the same words, every 30 minutes | openSquat on the machine, set in `OPENSQUAT_PATH`. Without it this source stays empty |
 
 ## What goes into the score
@@ -73,7 +73,7 @@ Six parts add up to 100. Critical starts at 90, high at 70, medium at 50, and th
 
 | Part | Points | Where they come from |
 |---|---|---|
-| Brand in the name | 35 | One of 22 brands or 14 industrial vendors, also when look-alike letters spell it. An industrial word without a brand gives 14 |
+| Brand in the name | 35 | One of your own brands, or of the 22 brands and 14 industrial vendors it knows, also when look-alike letters spell it. An industrial word without a brand gives 14 |
 | Words in the name | 25 | 5 for each of 28 words such as login, verify and account, and 3 for many hyphens, for many digits and for a very long name |
 | Ending of the name | 15 | 17 endings such as .tk, .top and .xyz |
 | Look-alike letters | 15 | 13 Cyrillic, Greek and Latin letters that pass for plain ones |
@@ -94,7 +94,7 @@ After a change to the scoring, `python scripts/sample.py` works out the sample p
 | `GET` | `/api/v2/detections` | Detections, filtered by `risk`, `source`, `ics_only` and `limit` (1000 at most) |
 | `POST` | `/api/v2/start`, `/api/v2/stop` | Starts and stops the monitor |
 | `POST` | `/api/v2/analyze` | Scores one name |
-| `GET` `POST` `DELETE` | `/api/v2/keywords` | The watched words |
+| `GET` `POST` `DELETE` | `/api/v2/keywords` | The watched words. One that you add is scored as your brand, until the next restart |
 | `GET` | `/api/v2/export?format=csv` | Everything found so far, as `csv` or `json` |
 
 ```bash
@@ -108,6 +108,7 @@ curl -X POST http://localhost:5000/api/v2/analyze \
 | Variable | Default | |
 |---|---|---|
 | `SECRET_KEY` | a development key | Set your own before anyone else can reach the dashboard |
+| `BRANDS` | none | Your own brands, with commas between them, watched and scored like the built-in ones |
 | `CERTSTREAM_URL` | `wss://certstream.calidog.io/` | The CertStream server to listen to |
 | `OPENSQUAT_PATH` | `/opt/opensquat/opensquat.py` | Where openSquat is installed |
 | `OPENSQUAT_SCAN_INTERVAL` | `1800` | Seconds between two openSquat scans |

@@ -10,7 +10,7 @@ import re
 import socket
 from collections import Counter
 from datetime import datetime
-from typing import Dict, List
+from typing import Dict, Iterable, List
 
 from phishwatch.config import Config
 
@@ -47,6 +47,10 @@ class DomainAnalyzer:
         "\u03bf": "o", "\u03c1": "p", "\u03b1": "a",
         "\u0261": "g", "\u0131": "i",
     }
+
+    def __init__(self, own_brands: Iterable[str] = ()):
+        """own_brands: names you protect, scored like the brands above."""
+        self.own_brands = [b.lower() for b in own_brands]
 
     @staticmethod
     def readable(domain: str) -> str:
@@ -96,7 +100,7 @@ class DomainAnalyzer:
         dl = domain.lower()
         best = {"target": "", "score": 0, "distance": 999, "typosquat": False}
 
-        for brand in self.KNOWN_BRANDS:
+        for brand in self.KNOWN_BRANDS + self.own_brands:
             if brand not in dl or f".{dl}".endswith(f".{brand}.com"):
                 continue  # not there, or the brand's own site
             dist = self._levenshtein(brand, dl.split(".")[0])

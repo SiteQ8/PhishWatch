@@ -29,6 +29,8 @@ def main():
     # ── analyze ──
     analyze_p = sub.add_parser("analyze", help="Score one name")
     analyze_p.add_argument("domain", help="The name to score")
+    analyze_p.add_argument("-b", "--brand", action="append", default=[], metavar="BRAND",
+                           help="A brand of your own, scored like the built-in ones")
     analyze_p.add_argument("--json", action="store_true", dest="as_json", help="JSON output")
 
     # ── scan ──
@@ -42,11 +44,12 @@ def main():
         PhishWatch().run(host=args.host, port=args.port, debug=args.debug)
 
     elif args.command == "analyze":
+        from phishwatch.config import Config
         from phishwatch.core.domain_analyzer import DomainAnalyzer
         from phishwatch.core.ics_iot_detector import ICSIoTDetector
         from phishwatch.core.threat_classifier import ThreatClassifier
 
-        analyzer = DomainAnalyzer()
+        analyzer = DomainAnalyzer(Config.BRANDS + args.brand)
         classifier = ThreatClassifier()
         ics = ICSIoTDetector()
 

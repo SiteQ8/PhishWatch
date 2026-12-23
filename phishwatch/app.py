@@ -47,15 +47,19 @@ class PhishWatch:
         self.app.config.from_object(self.cfg)
         self.socketio = SocketIO(self.app, cors_allowed_origins="*", async_mode="threading")
 
+        # Your own brands, and every word a name must contain to be looked at
+        self.brands: List[str] = list(self.cfg.BRANDS)
+        self.words: List[str] = list(dict.fromkeys(self.cfg.DEFAULT_WATCHLIST + self.brands))
+
         # Engines
-        self.analyzer = DomainAnalyzer()
+        self.analyzer = DomainAnalyzer(self.brands)
         self.classifier = ThreatClassifier(self.cfg)
         self.ics_detector = ICSIoTDetector(self.cfg)
         self.certstream = CertStreamMonitor(
             url=self.cfg.CERTSTREAM_URL,
-            keywords=list(self.cfg.DEFAULT_WATCHLIST),
+            keywords=self.words,
         )
-        self.opensquat = OpenSquatIntegration(keywords=list(self.cfg.DEFAULT_WATCHLIST))
+        self.opensquat = OpenSquatIntegration(keywords=self.words)
 
         # State
         self.detections: List[Dict] = []
@@ -130,18 +134,15 @@ class PhishWatch:
         @self.app.route("/api/v2/keywords", methods=["GET", "POST", "DELETE"])
         def api_keywords():
             if request.method == "GET":
-                return jsonify({"keywords": list(self.cfg.DEFAULT_WATCHLIST)})
+                return jsonify({"keywords": self.words})
             data = request.get_json(silent=True) or {}
             kw = data.get("keyword", "").strip().lower()
             if request.method == "POST" and kw:
-                if kw not in self.cfg.DEFAULT_WATCHLIST:
-                    self.cfg.DEFAULT_WATCHLIST.append(kw)
-                    self.certstream.update_keywords(self.cfg.DEFAULT_WATCHLIST)
-                return jsonify({"keywords": self.cfg.DEFAULT_WATCHLIST})
+                self._watch(self.words + [kw], self.brands + [kw])
+                return jsonify({"keywords": self.words})
             if request.method == "DELETE" and kw:
-                self.cfg.DEFAULT_WATCHLIST = [k for k in self.cfg.DEFAULT_WATCHLIST if k != kw]
-                self.certstream.update_keywords(self.cfg.DEFAULT_WATCHLIST)
-                return jsonify({"keywords": self.cfg.DEFAULT_WATCHLIST})
+                self._watch([w for w in self.words if w != kw], [b for b in self.brands if b != kw])
+                return jsonify({"keywords": self.words})
             return jsonify({"error": "keyword required"}), 400
 
         @self.app.route("/api/v2/export")
@@ -294,6 +295,13 @@ class PhishWatch:
             logger.error("Processing error for %s: %s", domain, exc)
 
     # ── Helpers ───────────────────────────────────────────────────────────
+
+    def _watch(self, words: List[str], brands: List[str]) -> None:
+        """Give the new words to both sources, and the brands among them to the scoring."""
+        self.words, self.brands = list(dict.fromkeys(words)), list(dict.fromkeys(brands))
+        self.certstream.update_keywords(self.words)
+        self.opensquat.keywords = self.words
+        self.analyzer.own_brands = self.brands
 
     def _filter(self, risk: str, source: str, ics_only: bool = False) -> List[Dict]:
         result = self.detections

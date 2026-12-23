@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from phishwatch.cli import main
 from phishwatch.config import Config
 from phishwatch.core.certstream_monitor import CertStreamMonitor
 from phishwatch.core.domain_analyzer import DomainAnalyzer
@@ -79,6 +80,16 @@ def test_the_thresholds_in_the_settings_set_the_levels():
     assert levels == ["CRITICAL", "HIGH", "MEDIUM", "MINIMAL"]
     advice = classifier.report("a.com", {}, 80)["recommendations"]
     assert advice[0].startswith("Check the name first: who")
+
+
+def test_the_command_line_takes_a_brand_of_your_own(monkeypatch, capsys):
+    def imitates(*args):
+        monkeypatch.setattr("sys.argv", ["phishwatch", "analyze", "dazza-login.example", *args])
+        main()
+        return re.search(r"Imitates: +(.+)", capsys.readouterr().out).group(1)
+
+    assert imitates() == "no brand"
+    assert imitates("--brand", "makeena", "-b", "Dazza") == "dazza"
 
 
 def test_every_setting_is_used():

@@ -61,6 +61,49 @@ def test_the_levels_follow_the_settings():
     assert [d["domain"] for d in pw._filter("medium", "all")] == ["paypal-login.com"]
 
 
+def test_a_brand_you_add_is_scored_like_the_built_in_ones():
+    pw = listening()
+    client = pw.app.test_client()
+    name = "dazza-secure-login-verify-account.example"
+    pw.certstream._process(message(name))
+    assert pw.detections == []  # nobody has told it about this brand yet
+
+    client.post("/api/v2/keywords", json={"keyword": " Dazza "})
+    pw.certstream._process(message(name, name.replace("dazza", "paypal")))
+    mine, builtin = [next(d for d in pw.detections if d["similarity"]["target"] == brand)
+                     for brand in ("dazza", "paypal")]
+    assert mine["domain"] == name
+    assert mine["similarity"]["score"] == builtin["similarity"]["score"]
+    assert mine["threat_level"] == builtin["threat_level"] == "MEDIUM"
+
+    client.delete("/api/v2/keywords", json={"keyword": "dazza"})
+    pw.certstream._process(message("another-" + name))
+    assert len(pw.detections) == 2
+
+
+def test_the_added_word_reaches_both_sources_and_no_other_dashboard():
+    before = list(Config.DEFAULT_WATCHLIST)
+    pw = listening()
+    words = pw.app.test_client().post("/api/v2/keywords", json={"keyword": "dazza"}).get_json()
+    assert words["keywords"] == before + ["dazza"]
+    assert pw.certstream.keywords == pw.opensquat.keywords == before + ["dazza"]
+    assert Config.DEFAULT_WATCHLIST == listening().words == before
+
+
+def test_your_brands_can_stand_in_the_settings():
+    code = (
+        "from phishwatch.app import PhishWatch\n"
+        "pw = PhishWatch()\n"
+        "print(pw.brands, [b in pw.words for b in pw.brands], pw.analyzer.own_brands)\n"
+    )
+    run = subprocess.run(
+        [sys.executable, "-W", "ignore", "-c", code],
+        capture_output=True, text=True, env={**os.environ, "BRANDS": "Dazza, makeena,,"},
+    )
+    both = "['dazza', 'makeena']"
+    assert run.stdout.strip() == f"{both} [True, True] {both}", run.stderr
+
+
 def test_ids_stay_apart_when_the_list_is_full():
     class Small(Config):
         MAX_DETECTIONS = 2

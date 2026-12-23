@@ -30,6 +30,11 @@ class Config:
     HIGH_THRESHOLD = int(os.environ.get("HIGH_THRESHOLD", 70))
     MEDIUM_THRESHOLD = int(os.environ.get("MEDIUM_THRESHOLD", 50))
 
+    # Your own brands, with commas between them, watched and scored like the built-in ones
+    BRANDS: List[str] = [
+        b.strip().lower() for b in os.environ.get("BRANDS", "").split(",") if b.strip()
+    ]
+
     # Logging
     LOG_LEVEL = os.environ.get("LOG_LEVEL", "INFO")
     LOG_FORMAT = "%(asctime)s [%(levelname)s] %(name)s: %(message)s"

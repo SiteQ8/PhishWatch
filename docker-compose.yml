@@ -9,6 +9,7 @@ services:
     environment:
       - SECRET_KEY=${SECRET_KEY:-change-me}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - BRANDS=${BRANDS:-}
       - CERTSTREAM_URL=${CERTSTREAM_URL:-wss://certstream.calidog.io/}
       - OPENSQUAT_SCAN_INTERVAL=${OPENSQUAT_SCAN_INTERVAL:-1800}
       - CRITICAL_THRESHOLD=${CRITICAL_THRESHOLD:-90}
