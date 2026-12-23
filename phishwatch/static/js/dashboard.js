@@ -183,9 +183,9 @@ class PhishWatchDashboard {
 
         body.innerHTML = `
             <div class="result-header">
-                <div class="result-score" style="border:3px solid ${d.color || '#6b7280'}; color:${d.color || '#6b7280'}">${d.risk_score}</div>
+                <span class="risk-pill risk-pill--big risk-pill--${this.riskClass(d)}">${d.risk_score}</span>
                 <div>
-                    <div style="font-family:var(--font-mono); font-size:1.05rem; color:var(--text-0); word-break:break-all">${this.esc(d.domain)}</div>
+                    <div style="font-family:var(--font-mono); font-size:1.05rem; color:var(--text-0); overflow-wrap:anywhere">${this.esc(d.domain)}</div>
                     ${this.readsAs(d.domain, d.readable, d.homograph?.chars)}
                     <div style="font-size:0.82rem; color:var(--text-2)">${this.level(d.threat_level)}, from ${d.source}, ${new Date(d.timestamp).toLocaleString('en-GB')}</div>
                 </div>
@@ -231,9 +231,9 @@ class PhishWatchDashboard {
             }
             resultDiv.innerHTML = `
                 <div class="result-header">
-                    <div class="result-score" style="border:3px solid ${data.color}; color:${data.color}">${data.risk_score}</div>
+                    <span class="risk-pill risk-pill--big risk-pill--${this.riskClass(data)}">${data.risk_score}</span>
                     <div>
-                        <div style="font-family:var(--font-mono); font-size:1.1rem; color:var(--text-0)">${this.esc(domain)}</div>
+                        <div style="font-family:var(--font-mono); font-size:1.1rem; color:var(--text-0); overflow-wrap:anywhere">${this.esc(domain)}</div>
                         ${this.readsAs(domain, data.readable, data.lookalikes)}
                         <div style="color:var(--text-2)">${this.level(data.threat_level)} risk</div>
                     </div>
@@ -246,21 +246,21 @@ class PhishWatchDashboard {
     }
 
     initCharts() {
-        Chart.defaults.color = '#adbfd8'; Chart.defaults.borderColor = '#26446f'; Chart.defaults.font.family = "'Alexandria', system-ui, sans-serif";
+        Chart.defaults.color = '#4b6068'; Chart.defaults.borderColor = '#d3dde0'; Chart.defaults.font.family = "'Jost', system-ui, sans-serif"; Chart.defaults.font.size = 13;
         const riskCtx = document.getElementById('chartRisk');
         if (riskCtx) {
             this.charts.risk = new Chart(riskCtx, {
                 type: 'doughnut',
-                data: { labels: ['Critical', 'High', 'Medium', 'Low'], datasets: [{ data: [0,0,0,0], backgroundColor: ['#ff8a6b','#ffc489','#92bbee','#41638f'], borderWidth: 0 }] },
-                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 12, font: { size: 11 } } } } }
+                data: { labels: ['Critical', 'High', 'Medium', 'Low'], datasets: [{ data: [0,0,0,0], backgroundColor: ['#a8241b','#b8641c','#c6a55a','#a9b9be'], borderWidth: 0 }] },
+                options: { responsive: true, maintainAspectRatio: false, cutout: '70%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 12 } } } }
             });
         }
         const timeCtx = document.getElementById('chartTimeline');
         if (timeCtx) {
             this.charts.timeline = new Chart(timeCtx, {
                 type: 'bar',
-                data: { labels: Array.from({length:12},(_,i)=>`${i*2}:00`), datasets: [{ label: 'Detections', data: new Array(12).fill(0), backgroundColor: '#ff9f6b', borderRadius: 2 }] },
-                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#26446f' }, ticks: { precision: 0 } } } }
+                data: { labels: Array.from({length:12},(_,i)=>`${i*2}:00`), datasets: [{ label: 'Detections', data: new Array(12).fill(0), backgroundColor: '#0b6170' }] },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: '#d3dde0' }, ticks: { precision: 0 } } } }
             });
         }
     }

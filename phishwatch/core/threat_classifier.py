@@ -129,11 +129,11 @@ class ThreatClassifier:
 
     def color(self, score: int) -> str:
         return {
-            "CRITICAL": "#ff8a6b",
-            "HIGH": "#ffc489",
-            "MEDIUM": "#92bbee",
-            "LOW": "#adbfd8",
-            "MINIMAL": "#adbfd8",
+            "CRITICAL": "#c93a25",
+            "HIGH": "#7d4a26",
+            "MEDIUM": "#b88a4d",
+            "LOW": "#5b646b",
+            "MINIMAL": "#5b646b",
         }[self.classify(score)]
 
     def report(self, domain: str, analysis: Dict, score: int, ics_det=None) -> Dict:
