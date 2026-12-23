@@ -8,6 +8,8 @@ from functools import lru_cache
 from phishwatch.config import Config
 
 SHORT = 4  # letters
+# dazza-login.eastus.cloudapp.azure.com is a machine of a customer, who chose the first part
+AZURE_MACHINE = ".cloudapp.azure.com"
 
 
 @lru_cache(maxsize=None)
@@ -34,7 +36,7 @@ def carries(name: str, word: str, own: bool = False) -> bool:
 
 def is_own_site(name: str) -> bool:
     """Whether a name is one of the addresses under which the large clouds run their services."""
-    return f".{name}".endswith(Config.OWN_SITES)
+    return f".{name}".endswith(Config.OWN_SITES) and not name.endswith(AZURE_MACHINE)
 
 
 def registered(name: str) -> str:
@@ -44,6 +46,8 @@ def registered(name: str) -> str:
     Under a shared host such as pages.dev it is the name that the customer chose there.
     """
     labels = name.lower().split(".")
+    if name.lower().endswith(AZURE_MACHINE):
+        return ".".join(labels[-5:])
     two = len(labels) > 2 and len(labels[-1]) == 2 and labels[-2] in Config.SECOND_LEVELS
     if two or ".".join(labels[-2:]) in Config.SHARED_HOSTS:
         return ".".join(labels[-3:])

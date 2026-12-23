@@ -7,7 +7,7 @@ The public CertStream server accepts a connection and sends nothing any more, so
 - Reads five public logs, seconds after a certificate is written there. `CERTSTREAM_URL` is empty now. Set it to listen to a CertStream server instead
 - The dashboard and `/api/v2/status` say how many certificates were read, when the latest was logged, and when the logs do not answer
 - A word of four letters or fewer counts only when it stands alone. abb was found in rabbit and in long random names, and filled the list
-- The addresses under which the large clouds run their own services are left out. They made up most of what was found
+- The addresses under which the large clouds run their own services are left out. They made up most of what was found. A name that a customer chose for a machine on Azure is still looked at
 - A domain is listed once, with the first of its names that is found
 - `BUILT_IN_WORDS=off` watches your own brands alone
 - DNS is asked only about names whose score can reach the list, and the reading no longer waits for its answer
