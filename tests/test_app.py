@@ -1,6 +1,7 @@
 """What the dashboard is given: levels from the settings, and sources its filter knows."""
 
 import os
+import re
 import subprocess
 import sys
 
@@ -134,3 +135,11 @@ def test_the_log_level_is_the_one_in_the_settings():
         capture_output=True, text=True, env={**os.environ, "LOG_LEVEL": "WARNING"},
     )
     assert run.stdout.strip() == "30", run.stderr
+
+
+def test_the_dashboard_loads_nothing_from_outside():
+    client = listening().app.test_client()
+    page = client.get("/").get_data(as_text=True)
+    files = re.findall(r'<(?:script|link|img)[^>]+(?:src|href)="([^"]+)"', page)
+    assert files and all(f.startswith("/static/") for f in files), files
+    assert [f for f in files if client.get(f).status_code != 200] == []
